@@ -7,7 +7,7 @@ import { validateCatalog } from "../src/core/validator.js";
 
 const PKG_ROOT = join(import.meta.dirname, "..", "..");
 
-describe("full 144-module catalog compatibility matrix", () => {
+describe("full 168-module catalog compatibility matrix", () => {
   const catalog = loadCatalog(PKG_ROOT);
 
   it("contains exact expected counts and passes full catalog validation with 0 errors and 0 warnings", () => {
@@ -15,11 +15,11 @@ describe("full 144-module catalog compatibility matrix", () => {
     expect(report.ok).toBe(true);
     expect(report.errors).toEqual([]);
     expect(report.warnings).toEqual([]);
-    expect(report.moduleCount).toBe(144);
+    expect(report.moduleCount).toBe(168);
     expect(report.presetCount).toBe(4);
   });
 
-  it("ensures every single module in the 144-module catalog is selectable in a valid combination", () => {
+  it("ensures every single module in the 168-module catalog is selectable in a valid combination", () => {
     const helperPrereqs: Record<string, string[]> = {
       "ingestion/cadence/multi-cadence": ["ingestion/topology/modular-monolith"],
       "ingestion/pattern/cdc": ["ingestion/engine/cdc-engine"],
@@ -130,5 +130,23 @@ describe("full 144-module catalog compatibility matrix", () => {
     });
     expect(r8.ok).toBe(false);
     expect(r8.errors.some((e) => e.code === "missing_requirement")).toBe(true);
+
+    // 8. per-domain testing and observability single-select conflicts
+    const r9 = resolveSelection(catalog, {
+      activeDomains: ["warehouse"],
+      selectedModuleIds: ["warehouse/testing/light", "warehouse/testing/strict"],
+    });
+    expect(r9.ok).toBe(false);
+    expect(r9.errors.some((e) => e.code === "conflict")).toBe(true);
+
+    const r10 = resolveSelection(catalog, {
+      activeDomains: ["observability"],
+      selectedModuleIds: [
+        "observability/telemetry/logs-only",
+        "observability/telemetry/metrics-and-otel",
+      ],
+    });
+    expect(r10.ok).toBe(false);
+    expect(r10.errors.some((e) => e.code === "conflict")).toBe(true);
   });
 });

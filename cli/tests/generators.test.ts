@@ -30,18 +30,28 @@ afterEach(() => {
 });
 
 describe("generators & spec templates", () => {
-  it("renders AGENTS.md pairing 5 data domains with SPEC and keeping git/ops guide-only", () => {
+  it("renders AGENTS.md pairing 6 data/observability domains with SPEC and keeping git/ops guide-only", () => {
     const content = renderAgentsMd({
       projectName: "analytics-core",
       outDir: "docs/guide",
       specDir: "docs/spec",
-      domains: ["ingestion", "warehouse", "serving", "consumption", "orchestration", "git", "ops"],
-      catalogVersion: "1.0.0",
+      domains: [
+        "ingestion",
+        "warehouse",
+        "serving",
+        "consumption",
+        "orchestration",
+        "observability",
+        "git",
+        "ops",
+      ],
+      catalogVersion: "1.1.0",
     });
 
     expect(content).toContain("[PROJECT_SPEC.md](./docs/spec/PROJECT_SPEC.md)");
     expect(content).toContain("[INGESTION_SPEC.md](./docs/spec/INGESTION_SPEC.md)");
-    expect(content).toContain("[INGESTION_GUIDE.md](./docs/guide/INGESTION_GUIDE.md)");
+    expect(content).toContain("[OBSERVABILITY_SPEC.md](./docs/spec/OBSERVABILITY_SPEC.md)");
+    expect(content).toContain("[OBSERVABILITY_GUIDE.md](./docs/guide/OBSERVABILITY_GUIDE.md)");
     expect(content).toContain("*(tanpa SPEC — aturan murni)*");
     expect(content).not.toContain("GIT_SPEC.md");
     expect(content).not.toContain("OPS_SPEC.md");
@@ -51,14 +61,15 @@ describe("generators & spec templates", () => {
     const dir = createTempDir();
     const first = writeSpecTemplates({
       projectRoot: dir,
-      domains: ["ingestion", "warehouse", "git", "ops"],
+      domains: ["ingestion", "warehouse", "observability", "git", "ops"],
       projectName: "demo-de",
     });
 
-    expect(first.created).toHaveLength(3); // PROJECT_SPEC + INGESTION_SPEC + WAREHOUSE_SPEC
+    expect(first.created).toHaveLength(4); // PROJECT_SPEC + INGESTION + WAREHOUSE + OBSERVABILITY
     expect(existsSync(join(dir, "docs/spec/PROJECT_SPEC.md"))).toBe(true);
     expect(existsSync(join(dir, "docs/spec/INGESTION_SPEC.md"))).toBe(true);
     expect(existsSync(join(dir, "docs/spec/WAREHOUSE_SPEC.md"))).toBe(true);
+    expect(existsSync(join(dir, "docs/spec/OBSERVABILITY_SPEC.md"))).toBe(true);
     expect(existsSync(join(dir, "docs/spec/GIT_SPEC.md"))).toBe(false);
     expect(existsSync(join(dir, "docs/spec/OPS_SPEC.md"))).toBe(false);
 
@@ -70,9 +81,9 @@ describe("generators & spec templates", () => {
     writeFileSync(join(dir, "docs/spec/INGESTION_SPEC.md"), "# custom user spec\n", "utf8");
     const second = writeSpecTemplates({
       projectRoot: dir,
-      domains: ["ingestion", "warehouse", "git", "ops"],
+      domains: ["ingestion", "warehouse", "observability", "git", "ops"],
     });
-    expect(second.skipped).toHaveLength(3);
+    expect(second.skipped).toHaveLength(4);
     expect(readFileSync(join(dir, "docs/spec/INGESTION_SPEC.md"), "utf8")).toBe(
       "# custom user spec\n",
     );

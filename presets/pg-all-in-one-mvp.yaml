@@ -1,12 +1,13 @@
 id: pg-all-in-one-mvp
 title: All-Postgres MVP (1 Engine di VPS)
-description: Stack pragmatis 1 engine PostgreSQL untuk DWH dan schema serving pada 1 VPS dengan Python/SQL COPY single-app, dbt 2-layer Kimball, Direct DB View, dan Lightweight Scheduler
+description: Stack pragmatis 1 engine PostgreSQL untuk DWH dan schema serving pada 1 VPS dengan Python/SQL COPY single-app, dbt 2-layer Kimball, Direct DB View, Lightweight Scheduler, dan Observability ringan
 domains:
   - ingestion
   - warehouse
   - serving
   - consumption
   - orchestration
+  - observability
   - git
   - ops
 modules:
@@ -22,6 +23,7 @@ modules:
   - ingestion/landing/direct-dwh-raw
   - ingestion/schema-drift/strict-fail-fast
   - ingestion/bad-records/fail-all
+  - ingestion/testing/light
   - warehouse/paradigm/elt
   - warehouse/layering/two-layer-lite
   - warehouse/modeling/kimball-dimensional
@@ -30,6 +32,7 @@ modules:
   - warehouse/transform/dbt
   - warehouse/tenancy/single-tenant
   - warehouse/scd/scd-type-1
+  - warehouse/testing/standard
   - serving/topology/same-engine-serving-schema
   - serving/cadence/uniform-push
   - serving/ddl/migration-managed
@@ -37,17 +40,24 @@ modules:
   - serving/store/postgres-serving
   - serving/pusher/engine-native-bridge
   - serving/sync/atomic-full-swap
+  - serving/testing/standard
   - consumption/access/direct-db-view
   - consumption/isolation/per-consumer-role
   - consumption/targets/bi-self-hosted
   - consumption/targets/web-mobile-app
+  - consumption/testing/light
   - orchestration/execution/in-process-worker
   - orchestration/model/task-based-dag
   - orchestration/engine/lightweight-scheduler
   - orchestration/trigger/scheduled-cron
   - orchestration/parallelism/sequential-simple
-  - orchestration/sla/basic-failure-alert
   - orchestration/runtime/single-node-vps
+  - orchestration/testing/light
+  - observability/telemetry/logs-only
+  - observability/audit-ledger/sync-status-only
+  - observability/data-signals/freshness-sla
+  - observability/data-signals/reconciliation-drift
+  - observability/alerting/basic-webhook
   - bridges/quality/dq-standard
   - bridges/pii/pii-none
   - bridges/contract/contract-pragmatic
@@ -58,5 +68,4 @@ modules:
   - git/data-ci/ci-static-unit
   - ops/hosting/vps-docker-compose
   - ops/secrets/env-vps
-  - ops/observability/logs-and-webhook
   - ops/cost/cost-vps-resource

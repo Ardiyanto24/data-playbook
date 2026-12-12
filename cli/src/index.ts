@@ -88,7 +88,7 @@ export function createProgram(io: CommandIO = defaultIO): Command {
     .option("-p, --preset <id>", "Use a predefined preset")
     .option(
       "-d, --domains <csv>",
-      "Comma-separated active domains (ingestion,warehouse,serving,consumption,orchestration,git,ops)",
+      "Comma-separated active domains (ingestion,warehouse,serving,consumption,orchestration,observability,git,ops)",
     )
     .option("-m, --modules <csv>", "Comma-separated module IDs to select")
     .option("-o, --out <dir>", "Output directory for generated guides (default: docs/guide)")

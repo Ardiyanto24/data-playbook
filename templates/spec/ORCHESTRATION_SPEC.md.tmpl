@@ -1,24 +1,23 @@
 # ORCHESTRATION_SPEC — {{PROJECT_NAME}}
 
-> **Pasangan Aturan AI:** `{{OUT_DIR}}/ORCHESTRATION_GUIDE.md` | **Induk:** `./PROJECT_SPEC.md`
-> **Batas Dokumen:** Tulis **inventaris DAG/Asset konkret, peta dependency end-to-end, jadwal cron/trigger tiap grup, target SLA jam selesai, kanal alerting, dan skenario backfill proyek ini**. **Jangan** menyalin ulang aturan deterministic window, anti-parse-time query, atau `catchup=False` yang sudah ada di `ORCHESTRATION_GUIDE.md`.
+> **Pasangan Aturan AI:** `{{OUT_DIR}}/ORCHESTRATION_GUIDE.md` | **Induk:** `./PROJECT_SPEC.md` | **SLA & Alerting:** `./OBSERVABILITY_SPEC.md`
+> **Batas Dokumen:** Tulis **inventaris DAG/Asset konkret, peta dependency end-to-end, jadwal cron/trigger tiap grup, alokasi pool, dan skenario backfill proyek ini**. Detail ambang batas SLA, kanal alerting, dan runbook berada di `OBSERVABILITY_SPEC.md`. **Jangan** menyalin ulang aturan deterministic window, anti-parse-time query, atau `catchup=False` yang sudah ada di `ORCHESTRATION_GUIDE.md`.
 
 ---
 
 ## 1. Ringkasan Keputusan Arsitektur Orchestration
 - **Model Eksekusi, Pipeline Paradigm & Engine Orchestrator:** *(isi + alasan)* `[Terbuka]`
-- **Trigger, Parallelism, SLA Policy & Runtime Hosting:** *(isi + alasan)* `[Terbuka]`
+- **Trigger, Parallelism, Runtime Hosting & Level Testing:** *(isi + alasan)* `[Terbuka]`
 
 ## 2. Inventaris DAG / Asset & Jadwal Eksekusi
-| Nama DAG / Asset Group | Domain Tercakup | Jadwal / Trigger | Upstream Dependency | Target SLA Selesai | Concurrency / Pool |
+| Nama DAG / Asset Group | Domain Tercakup | Jadwal / Trigger | Upstream Dependency | Concurrency / Pool | Ref. SLA (`OBSERVABILITY_SPEC.md`) |
 |---|---|---|---|---|---|
-| *(pipeline_orders_near_rt)* | *(Ingestion -> DWH -> Serving)* | *(tiap 15m)* | *(source_api)* | *(< 10m)* | *(pool_source_api: 2)* |
-| *(pipeline_daily_kpi)* | *(DWH -> Quality -> Serving)* | *(harian 02:00 WIB)* | *(raw_orders, raw_products)* | *(sebelum 07:00 WIB)* | *(pool_dwh: 4)* |
+| *(pipeline_orders_near_rt)* | *(Ingestion -> DWH -> Serving)* | *(tiap 15m)* | *(source_api)* | *(pool_source_api: 2)* | *(Tier-1)* |
+| *(pipeline_daily_kpi)* | *(DWH -> Quality -> Serving)* | *(harian 02:00 WIB)* | *(raw_orders, raw_products)* | *(pool_dwh: 4)* | *(Tier-1)* |
 
 ## 3. Peta Dependency & Quality Gate End-to-End
 *(Tuliskan urutan dependency konkret proyek ini, termasuk titik Quality Gate yang memblokir push ke Serving.)*
 
-## 4. Rute Alerting, Eskalasi & Skenario Backfill
-- **Kanal Alert Critical:** *(mis. Slack `#data-alerts-critical` / Telegram / Pager)*
-- **Kanal Alert Warning:** *(mis. Slack `#data-alerts-warn`)*
+## 4. Skenario Backfill & Pemulihan Eksekusi
 - **Skenario Backfill Umum:** *(rentang tanggal maksimum per batch, estimasi durasi, dan dampak ke rate-limit sumber / DWH)*
+- **Hook Alerting & Escalation:** *(merujuk ke matriks kanal & runbook di `OBSERVABILITY_SPEC.md`)*

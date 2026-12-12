@@ -17,6 +17,7 @@ describe("spec-checklist", () => {
     expect(md).toContain("docs/spec/SERVING_SPEC.md");
     expect(md).toContain("docs/spec/CONSUMPTION_SPEC.md");
     expect(md).toContain("docs/spec/ORCHESTRATION_SPEC.md");
+    expect(md).toContain("docs/spec/OBSERVABILITY_SPEC.md");
     expect(md).toContain("Tanpa File `GIT_SPEC.md`");
     expect(md).toContain("Tanpa File `OPS_SPEC.md`");
 
@@ -24,6 +25,7 @@ describe("spec-checklist", () => {
     expect(md).not.toContain("ingestion/_core");
     expect(md).not.toContain("warehouse/_core");
     expect(md).not.toContain("serving/_core");
+    expect(md).not.toContain("observability/_core");
     expect(md).not.toContain("git/_core");
     expect(md).not.toContain("ops/_core");
     expect(md).not.toContain("bridges/conventions/_core");

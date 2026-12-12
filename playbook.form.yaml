@@ -1,5 +1,5 @@
-# data-playbook-form:yaml | catalog v1.0.0
-# Dihasilkan otomatis dari katalog data-playbook (144 modul, 4 preset).
+# data-playbook-form:yaml | catalog v1.1.0
+# Dihasilkan otomatis dari katalog data-playbook (168 modul, 4 preset).
 # Cara pakai:
 #   1. Hapus tanda komentar (#) pada modul yang ingin dipakai (atau isi field preset).
 #   2. Preview: pnpm dlx github:Ardiyanto24/data-playbook init --config playbook.form.yaml --dry-run
@@ -9,10 +9,10 @@ out_dir: docs/guide
 spec_dir: docs/spec
 
 # Opsional: isi salah satu preset di bawah jika tidak memilih modules manual:
-#   - bigquery-airflow-cloud: Stack Cloud Managed skala tim multi-role dengan Airbyte/dlt/CDC, BigQuery + dbt multi-tenant SCD2, Multi-Store Serving (Postgres + Direct BigQuery), Data API OpenAPI + Semantic Layer + RLS, Apache Airflow K8s, serta Strict DQ/PII/FinOps
-#   - duckdb-dbt-pg-lite: Stack modern hemat resource di 1 VPS untuk solo/tim kecil dengan dlt modular multi-cadence, DuckDB + dbt OBT, PostgreSQL Serving via DuckDB ATTACH, Direct DB View, dan Kestra
-#   - pg-all-in-one-mvp: Stack pragmatis 1 engine PostgreSQL untuk DWH dan schema serving pada 1 VPS dengan Python/SQL COPY single-app, dbt 2-layer Kimball, Direct DB View, dan Lightweight Scheduler
-#   - vps-clickhouse-pg-serving: Stack self-hosted VPS multi-cadence dengan dlt/Python isolated extractors, ClickHouse DWH + dbt Medallion/Kimball+OBT, PostgreSQL Serving (multi-cadence push, rolling hot window), Data API OpenAPI + BI internal, dan Dagster asset-based
+#   - bigquery-airflow-cloud: Stack Cloud Managed skala tim multi-role dengan Airbyte/dlt/CDC, BigQuery + dbt multi-tenant SCD2, Multi-Store Serving (Postgres + Direct BigQuery), Data API OpenAPI + Semantic Layer + RLS, Apache Airflow K8s, Testing Ketat, serta Observability & FinOps penuh
+#   - duckdb-dbt-pg-lite: Stack modern hemat resource di 1 VPS untuk solo/tim kecil dengan dlt modular multi-cadence, DuckDB + dbt OBT, PostgreSQL Serving via DuckDB ATTACH, Direct DB View, Kestra, dan Observability ringan
+#   - pg-all-in-one-mvp: Stack pragmatis 1 engine PostgreSQL untuk DWH dan schema serving pada 1 VPS dengan Python/SQL COPY single-app, dbt 2-layer Kimball, Direct DB View, Lightweight Scheduler, dan Observability ringan
+#   - vps-clickhouse-pg-serving: Stack self-hosted VPS multi-cadence dengan dlt/Python isolated extractors, ClickHouse DWH + dbt Medallion/Kimball+OBT, PostgreSQL Serving (multi-cadence push, rolling hot window), Data API OpenAPI + BI internal, Dagster asset-based, dan Observability penuh
 preset: null
 
 domains:
@@ -21,6 +21,7 @@ domains:
   - serving # SERVING_GUIDE.md
   - consumption # CONSUMPTION_GUIDE.md
   - orchestration # ORCHESTRATION_GUIDE.md
+  - observability # OBSERVABILITY_GUIDE.md
   - git # GIT_GUIDE.md
   - ops # OPS_GUIDE.md
 
@@ -63,6 +64,10 @@ modules:
   # Penanganan Data Rusak (Bad Records) (pilih 1)
   # - ingestion/bad-records/fail-all # Fail-All (Zero Partial Corrupt Data)
   # - ingestion/bad-records/quarantine-dlq # Quarantine / Dead-Letter Queue (DLQ)
+  # Level Testing Ingestion (Pre-Deploy Dev & CI) (pilih 1)
+  # - ingestion/testing/light # Testing Ingestion Ringan (MVP)
+  # - ingestion/testing/standard # Testing Ingestion Standar (Produksi)
+  # - ingestion/testing/strict # Testing Ingestion Ketat (Production Critical)
 
   # === Warehouse & Transform ===
   # Paradigma Alur Transformasi (pilih 1)
@@ -100,6 +105,10 @@ modules:
   # Pola Historis Dimensi (SCD) (pilih 1)
   # - warehouse/scd/scd-type-1 # SCD Type 1 (Overwrite Current State)
   # - warehouse/scd/scd-type-2 # SCD Type 2 (Full Change History)
+  # Level Testing Warehouse (Pre-Deploy Dev & CI) (pilih 1)
+  # - warehouse/testing/light # Testing Warehouse Ringan (MVP)
+  # - warehouse/testing/standard # Testing Warehouse Standar (Produksi)
+  # - warehouse/testing/strict # Testing Warehouse Ketat (Production Critical)
 
   # === Serving Layer ===
   # Topologi Serving Layer (pilih 1)
@@ -131,6 +140,10 @@ modules:
   # - serving/sync/incremental-upsert # Incremental Upsert / Merge
   # - serving/sync/partition-replace # Partition Replace / Sliding-Window Swap
   # - serving/sync/reverse-etl-push # Reverse ETL / Operational API Push
+  # Level Testing Serving (Pre-Deploy Dev & CI) (pilih 1)
+  # - serving/testing/light # Testing Serving Ringan (MVP)
+  # - serving/testing/standard # Testing Serving Standar (Produksi)
+  # - serving/testing/strict # Testing Serving Ketat (Production Critical)
 
   # === Consumption (App & BI) ===
   # Jalur Akses Utama ke Serving (multi-select)
@@ -148,6 +161,10 @@ modules:
   # - consumption/addons/semantic-metric-layer # Semantic & Metric Layer
   # - consumption/addons/embedded-analytics # Embedded Analytics (Dashboard & Chart Tertanam)
   # - consumption/addons/file-feed-export # Scheduled & On-Demand File Feed Export
+  # Level Testing Consumption (Pre-Deploy Dev & CI) (pilih 1)
+  # - consumption/testing/light # Testing Consumption Ringan (MVP)
+  # - consumption/testing/standard # Testing Consumption Standar (Produksi)
+  # - consumption/testing/strict # Testing Consumption Ketat (Production Critical)
 
   # === Orchestration ===
   # Model Eksekusi Orchestrator (pilih 1)
@@ -170,13 +187,32 @@ modules:
   # Pola Parallelism & Backfill (pilih 1)
   # - orchestration/parallelism/sequential-simple # Sequential & Simple Batch Execution
   # - orchestration/parallelism/dynamic-fanout-partitioned # Dynamic Fan-Out & Partitioned Backfill
-  # Kebijakan SLA & Alerting (pilih 1)
-  # - orchestration/sla/basic-failure-alert # Basic Failure Alerting
-  # - orchestration/sla/sla-freshness-tiered # Tiered SLA & Freshness Alerting
   # Topologi Runtime Orchestrator (pilih 1)
   # - orchestration/runtime/single-node-vps # Single-Node VPS Runtime
   # - orchestration/runtime/multi-worker-queue # Multi-Worker Queue Runtime
   # - orchestration/runtime/kubernetes-or-managed # Kubernetes / Managed Cloud Runtime
+  # Level Testing Orchestration (Pre-Deploy Dev & CI) (pilih 1)
+  # - orchestration/testing/light # Testing Orchestration Ringan (MVP)
+  # - orchestration/testing/standard # Testing Orchestration Standar (Produksi)
+  # - orchestration/testing/strict # Testing Orchestration Ketat (Production Critical)
+
+  # === Observability & Monitoring ===
+  # Stack Telemetry, Logging & Tracing (pilih 1)
+  # - observability/telemetry/logs-only # Telemetry: Structured JSON Logs Terpusat (Ringan)
+  # - observability/telemetry/logs-and-error-tracking # Telemetry: Structured Logs + Error Tracking (Sentry)
+  # - observability/telemetry/metrics-and-otel # Telemetry: Prometheus, Grafana & OpenTelemetry Tracing
+  # Tabel Audit & Metadata Ledger (pilih 1)
+  # - observability/audit-ledger/none # Audit Ledger: Tanpa Tabel Ledger Terpisah
+  # - observability/audit-ledger/sync-status-only # Audit Ledger: Tabel Status Sync Serving (serving_sync_status)
+  # - observability/audit-ledger/full-audit-ledger # Audit Ledger: Full Pipeline Metadata Ledger (SQL/BI Queryable)
+  # Sinyal Data & Infra Observability (multi-select)
+  # - observability/data-signals/freshness-sla # Data Signal: Freshness & SLA Jam Tayang
+  # - observability/data-signals/volume-schema-drift # Data Signal: Volume Anomaly, Schema Drift & Null Spike
+  # - observability/data-signals/reconciliation-drift # Data Signal: Cross-Layer Reconciliation Drift (Source <-> DWH <-> Serving)
+  # - observability/data-signals/serving-query-perf # Data Signal: Performa Query Serving, Infra VPS & Cost Telemetry
+  # Kebijakan SLA, Alerting & Runbook (pilih 1)
+  # - observability/alerting/basic-webhook # Alerting: Basic Failure Webhook (Slack / Telegram / Email)
+  # - observability/alerting/sla-tiered-runbook # Alerting: SLA Freshness Miss, Severity Tiering & Runbook
 
   # === Bridges Lintas-Domain ===
   # Disiplin Data Quality & Testing (pilih 1)
@@ -217,9 +253,6 @@ modules:
   # - ops/secrets/env-vps # Manajemen Secret: .env Terkunci & GitHub Secrets (VPS)
   # - ops/secrets/cloud-secret-manager # Manajemen Secret: Cloud Secret Manager
   # - ops/secrets/vault-infisical # Manajemen Secret: Vault / Infisical / Doppler
-  # Observability & Monitoring Pipeline (pilih 1)
-  # - ops/observability/logs-and-webhook # Observability: Structured JSON Logs & Alert Webhook
-  # - ops/observability/metrics-and-tracing # Observability: Metrics, Dashboards & Tracing (Prometheus / Grafana / Loki / Sentry)
   # Disiplin Biaya & Storage Lifecycle (pilih 1)
   # - ops/cost/cost-vps-resource # Guardrail Biaya & Resource: VPS Resource & Storage Lifecycle
   # - ops/cost/cost-cloud-finops # Guardrail Biaya & Storage Lifecycle: Cloud FinOps

@@ -6,6 +6,7 @@ export const DOMAINS = [
   "serving",
   "consumption",
   "orchestration",
+  "observability",
   "git",
   "ops",
 ] as const;
@@ -18,6 +19,7 @@ export const SPEC_DOMAINS = [
   "serving",
   "consumption",
   "orchestration",
+  "observability",
 ] as const;
 export const SpecDomainSchema = z.enum(SPEC_DOMAINS);
 export type SpecDomain = z.infer<typeof SpecDomainSchema>;
@@ -34,6 +36,7 @@ export const DOMAIN_GUIDE_FILES: Readonly<Record<Domain, string>> = {
   serving: "SERVING_GUIDE.md",
   consumption: "CONSUMPTION_GUIDE.md",
   orchestration: "ORCHESTRATION_GUIDE.md",
+  observability: "OBSERVABILITY_GUIDE.md",
   git: "GIT_GUIDE.md",
   ops: "OPS_GUIDE.md",
 };
@@ -44,6 +47,7 @@ export const DOMAIN_SPEC_FILES: Readonly<Record<SpecDomain, string>> = {
   serving: "SERVING_SPEC.md",
   consumption: "CONSUMPTION_SPEC.md",
   orchestration: "ORCHESTRATION_SPEC.md",
+  observability: "OBSERVABILITY_SPEC.md",
 };
 
 const SPEC_DOMAIN_SET = new Set<string>(SPEC_DOMAINS);

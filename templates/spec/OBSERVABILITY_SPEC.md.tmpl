@@ -1,0 +1,38 @@
+# OBSERVABILITY_SPEC — {{PROJECT_NAME}}
+
+> **Pasangan Aturan AI:** `{{OUT_DIR}}/OBSERVABILITY_GUIDE.md` | **Induk:** `./PROJECT_SPEC.md`
+> **Batas Dokumen:** Tulis **matriks kekritisan & target SLA proyek, ambang batas (threshold) anomali data/infra/biaya, lokasi & retensi tabel audit ledger, serta inventaris kanal alerting & runbook proyek ini**. **Jangan** menyalin ulang aturan teknis structured logging, `run_id`, PII scrubbing, atau pola penulisan ledger dari `OBSERVABILITY_GUIDE.md`.
+
+---
+
+## 1. Ringkasan Keputusan Arsitektur Observability
+- **Stack Telemetry, Audit Ledger, Sinyal Data & Alerting:** *(isi + alasan)* `[Terbuka]`
+
+## 2. Matriks Tier Kekritisan & Target SLA Pipeline
+| Pipeline / Aset / Endpoint | Tier (`Critical` / `Warning`) | Target SLA Jam Tayang / Latency | Pemilik (PIC / Tim) | Dampak Bisnis bila Telat/Gagal |
+|---|---|---|---|---|
+| *(contoh: mart_daily_sales)* | *(Tier-1 Critical)* | *(sebelum 07:00 WIB)* | *(Data Eng)* | *(Dashboard eksekutif basi)* |
+
+## 3. Ambang Batas Anomali (Thresholds) Data, Infra & Biaya
+| Kategori | Target (Tabel / Sumber / Service) | Metrik Dipantau | Ambang Warning | Ambang Critical |
+|---|---|---|---|---|
+| Volume / Row Drift | *(raw_orders / fct_orders)* | *(% perubahan vs rata-rata 7 hari)* | *(-20% / +50%)* | *(-40% / 0 baris)* |
+| Null / Schema Drift | *(kolom kunci)* | *(null_rate / perubahan kolom)* | *(> 1%)* | *(> 5% / breaking)* |
+| Rekonsiliasi DWH <-> Serving | *(serving.orders_summary)* | *(selisih baris / nominal)* | *(> 0)* | *(> 0 finansial)* |
+| Infra / Serving / Biaya | *(Postgres Serving / VPS / Cloud)* | *(p95 latency / disk / WAL lag / biaya)* | *(p95 > 300ms / disk 75%)* | *(p95 > 1s / disk 85%)* |
+
+## 4. Lokasi & Retensi Tabel Audit Ledger *(jika aktif)*
+| Nama Tabel Ledger | Lokasi Database / Schema | Retensi Data | Konsumen (Dashboard / Alert) |
+|---|---|---|---|
+| *(ops.pipeline_runs)* | *(isi)* | *(180 hari)* | *(Grafana / Metabase)* |
+| *(ops.dq_results)* | *(isi)* | *(180 hari)* | *(Grafana / Alert)* |
+| *(ops.serving_sync_status)* | *(isi)* | *(90 hari)* | *(Web App / BI)* |
+
+## 5. Inventaris Kanal Alerting, Eskalasi & Runbook Ringkas
+- **Kanal Alert Critical:** *(mis. Slack `#data-alerts-critical` / Telegram / Pager)*
+- **Kanal Alert Warning:** *(mis. Slack `#data-alerts-warn`)*
+- **Kebijakan Eskalasi & Quiet Hours:** *(isi)*
+- **Runbook Singkat Insiden Umum:**
+  - *Ingestion 429 / Token Expired:* *(langkah tindak lanjut proyek)*
+  - *Quality Gate Gagal (Push Serving Diblokir):* *(langkah tindak lanjut proyek)*
+  - *Disk VPS / WAL Lag Tinggi:* *(langkah tindak lanjut proyek)*

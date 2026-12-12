@@ -2,6 +2,29 @@
 
 Semua perubahan penting pada repositori `data-playbook` dicatat di dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-12
+
+### Added
+- **Strategi Testing Code & Pipeline Melekat per Domain (15 modul baru):**
+  - `ingestion/testing/{light,standard,strict}` (mock HTTP pagination/429/token lock, integration test Docker DB/MinIO, uji idempotency & backfill 2x nol duplikat, quarantine & schema drift test).
+  - `warehouse/testing/{light,standard,strict}` (SQL compile, SQL unit test `dbt`/SQLMesh/DuckDB untuk rumus bisnis & SCD, kesetaraan incremental vs full-refresh, isolasi tenant, regression snapshot mart).
+  - `serving/testing/{light,standard,strict}` (bulk load check, atomic swap/merge lokal, rollback `*_prev`, ghost records/delete propagation, consistency group anti-lock).
+  - `consumption/testing/{light,standard,strict}` (kontrak view/OpenAPI, uji negatif role `bi_reader`/`app_reader`, uji negatif RLS multi-tenant, `EXPLAIN ANALYZE` jalur panas).
+  - `orchestration/testing/{light,standard,strict}` (DAG integrity test, policy enforcement `catchup=False`/timeout/pool, uji circuit breaker Quality Gate -> blokir `push_serving`, dry-run backfill).
+  - Level `standard` & `strict` otomatis menyinkronkan gerbang PR CI ke `GIT_GUIDE.md`.
+- **Domain ke-8: `observability` (`OBSERVABILITY_SPEC.md` <-> `OBSERVABILITY_GUIDE.md`, 13 modul baru):**
+  - `observability/_core` (`run_id` lintas tahap, structured JSON logs, PII/secret scrubbing, format alert *actionable*).
+  - `observability/telemetry/{logs-only,logs-and-error-tracking,metrics-and-otel}` (structured logs, Sentry ber-PII scrub, Prometheus/Grafana/OpenTelemetry `trace_id`).
+  - `observability/audit-ledger/{none,sync-status-only,full-audit-ledger}` (`ops.pipeline_runs`, `ops.dq_results`, `ops.serving_sync_status`).
+  - `observability/data-signals/{freshness-sla,volume-schema-drift,reconciliation-drift,serving-query-perf}`.
+  - `observability/alerting/{basic-webhook,sla-tiered-runbook}`.
+  - Template SPEC baru `templates/spec/OBSERVABILITY_SPEC.md.tmpl` (matriks tier SLA, threshold anomali data/infra/biaya, retensi audit ledger, kanal alert & runbook).
+
+### Changed
+- **Konsolidasi Anti-Duplikasi:** `ops/observability/*` dan `orchestration/sla/*` dipindahkan satu pintu ke domain `observability`; total katalog menjadi **168 modul** across **8 domain** (**6 pasangan SPEC <-> GUIDE** + `PROJECT_SPEC.md`, `GIT` & `OPS` tetap aturan murni).
+- Seluruh 4 preset YAML diperbarui mencakup domain `observability` serta pilihan `testing` per domain.
+- `SPEC_CHECKLIST.md`, `PLAYBOOK_FORM.md`, `playbook.form.yaml`, `docs/index.html`, dan matriks test 168 modul diperbarui.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added

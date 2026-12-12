@@ -1,12 +1,13 @@
 id: bigquery-airflow-cloud
 title: BigQuery + Apache Airflow Cloud Multi-Tenant (Enterprise)
-description: Stack Cloud Managed skala tim multi-role dengan Airbyte/dlt/CDC, BigQuery + dbt multi-tenant SCD2, Multi-Store Serving (Postgres + Direct BigQuery), Data API OpenAPI + Semantic Layer + RLS, Apache Airflow K8s, serta Strict DQ/PII/FinOps
+description: Stack Cloud Managed skala tim multi-role dengan Airbyte/dlt/CDC, BigQuery + dbt multi-tenant SCD2, Multi-Store Serving (Postgres + Direct BigQuery), Data API OpenAPI + Semantic Layer + RLS, Apache Airflow K8s, Testing Ketat, serta Observability & FinOps penuh
 domains:
   - ingestion
   - warehouse
   - serving
   - consumption
   - orchestration
+  - observability
   - git
   - ops
 modules:
@@ -24,6 +25,7 @@ modules:
   - ingestion/landing/object-storage-landing
   - ingestion/schema-drift/auto-evolve
   - ingestion/bad-records/quarantine-dlq
+  - ingestion/testing/strict
   - warehouse/paradigm/elt
   - warehouse/layering/staging-int-mart
   - warehouse/modeling/kimball-plus-obt
@@ -32,6 +34,7 @@ modules:
   - warehouse/transform/dbt
   - warehouse/tenancy/multi-tenant
   - warehouse/scd/scd-type-2
+  - warehouse/testing/strict
   - serving/topology/multi-store-serving
   - serving/cadence/multi-cadence-push
   - serving/ddl/migration-managed
@@ -42,12 +45,14 @@ modules:
   - serving/pusher/engine-native-bridge
   - serving/sync/atomic-full-swap
   - serving/sync/partition-replace
+  - serving/testing/strict
   - consumption/access/data-api-openapi
   - consumption/access/direct-db-view
   - consumption/isolation/tenant-rls-isolated
   - consumption/targets/bi-cloud-enterprise
   - consumption/targets/web-mobile-app
   - consumption/addons/semantic-metric-layer
+  - consumption/testing/strict
   - orchestration/execution/thin-orchestrator-containers
   - orchestration/model/asset-based
   - orchestration/engine/airflow
@@ -55,8 +60,15 @@ modules:
   - orchestration/trigger/sensor-event-driven
   - orchestration/trigger/asset-freshness-driven
   - orchestration/parallelism/dynamic-fanout-partitioned
-  - orchestration/sla/sla-freshness-tiered
   - orchestration/runtime/kubernetes-or-managed
+  - orchestration/testing/strict
+  - observability/telemetry/metrics-and-otel
+  - observability/audit-ledger/full-audit-ledger
+  - observability/data-signals/freshness-sla
+  - observability/data-signals/volume-schema-drift
+  - observability/data-signals/reconciliation-drift
+  - observability/data-signals/serving-query-perf
+  - observability/alerting/sla-tiered-runbook
   - bridges/quality/dq-strict
   - bridges/pii/pii-strip-at-ingestion
   - bridges/contract/contract-enforced
@@ -67,5 +79,4 @@ modules:
   - git/data-ci/ci-ephemeral-slim
   - ops/hosting/cloud-managed-hybrid
   - ops/secrets/cloud-secret-manager
-  - ops/observability/metrics-and-tracing
   - ops/cost/cost-cloud-finops

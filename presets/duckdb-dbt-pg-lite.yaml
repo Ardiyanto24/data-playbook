@@ -1,12 +1,13 @@
 id: duckdb-dbt-pg-lite
 title: DuckDB + dbt + Postgres Serving Lite (1 VPS)
-description: Stack modern hemat resource di 1 VPS untuk solo/tim kecil dengan dlt modular multi-cadence, DuckDB + dbt OBT, PostgreSQL Serving via DuckDB ATTACH, Direct DB View, dan Kestra
+description: Stack modern hemat resource di 1 VPS untuk solo/tim kecil dengan dlt modular multi-cadence, DuckDB + dbt OBT, PostgreSQL Serving via DuckDB ATTACH, Direct DB View, Kestra, dan Observability ringan
 domains:
   - ingestion
   - warehouse
   - serving
   - consumption
   - orchestration
+  - observability
   - git
   - ops
 modules:
@@ -23,6 +24,7 @@ modules:
   - ingestion/landing/object-storage-landing
   - ingestion/schema-drift/auto-evolve
   - ingestion/bad-records/quarantine-dlq
+  - ingestion/testing/light
   - warehouse/paradigm/elt
   - warehouse/layering/staging-int-mart
   - warehouse/modeling/obt-wide
@@ -31,6 +33,7 @@ modules:
   - warehouse/transform/dbt
   - warehouse/tenancy/single-tenant
   - warehouse/scd/scd-type-1
+  - warehouse/testing/standard
   - serving/topology/dedicated-serving-db
   - serving/cadence/uniform-push
   - serving/ddl/loader-managed
@@ -38,17 +41,23 @@ modules:
   - serving/store/postgres-serving
   - serving/pusher/engine-native-bridge
   - serving/sync/atomic-full-swap
+  - serving/testing/light
   - consumption/access/direct-db-view
   - consumption/isolation/per-consumer-role
   - consumption/targets/bi-self-hosted
   - consumption/targets/web-mobile-app
+  - consumption/testing/light
   - orchestration/execution/in-process-worker
   - orchestration/model/task-based-dag
   - orchestration/engine/kestra
   - orchestration/trigger/scheduled-cron
   - orchestration/parallelism/sequential-simple
-  - orchestration/sla/basic-failure-alert
   - orchestration/runtime/single-node-vps
+  - orchestration/testing/light
+  - observability/telemetry/logs-only
+  - observability/audit-ledger/sync-status-only
+  - observability/data-signals/freshness-sla
+  - observability/alerting/basic-webhook
   - bridges/quality/dq-light
   - bridges/pii/pii-mask-at-transform
   - bridges/contract/contract-pragmatic
@@ -59,5 +68,4 @@ modules:
   - git/data-ci/ci-static-unit
   - ops/hosting/vps-docker-compose
   - ops/secrets/env-vps
-  - ops/observability/logs-and-webhook
   - ops/cost/cost-vps-resource

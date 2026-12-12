@@ -1,12 +1,13 @@
 id: vps-clickhouse-pg-serving
 title: VPS ClickHouse + Postgres Serving + OpenAPI (Flagship)
-description: Stack self-hosted VPS multi-cadence dengan dlt/Python isolated extractors, ClickHouse DWH + dbt Medallion/Kimball+OBT, PostgreSQL Serving (multi-cadence push, rolling hot window), Data API OpenAPI + BI internal, dan Dagster asset-based
+description: Stack self-hosted VPS multi-cadence dengan dlt/Python isolated extractors, ClickHouse DWH + dbt Medallion/Kimball+OBT, PostgreSQL Serving (multi-cadence push, rolling hot window), Data API OpenAPI + BI internal, Dagster asset-based, dan Observability penuh
 domains:
   - ingestion
   - warehouse
   - serving
   - consumption
   - orchestration
+  - observability
   - git
   - ops
 modules:
@@ -22,6 +23,7 @@ modules:
   - ingestion/landing/object-storage-landing
   - ingestion/schema-drift/raw-json-envelope
   - ingestion/bad-records/quarantine-dlq
+  - ingestion/testing/standard
   - warehouse/paradigm/elt
   - warehouse/layering/medallion
   - warehouse/modeling/kimball-plus-obt
@@ -30,6 +32,7 @@ modules:
   - warehouse/transform/dbt
   - warehouse/tenancy/single-tenant
   - warehouse/scd/scd-type-2
+  - warehouse/testing/strict
   - serving/topology/dedicated-serving-db
   - serving/cadence/multi-cadence-push
   - serving/ddl/migration-managed
@@ -39,19 +42,28 @@ modules:
   - serving/pusher/sling-bulk-cli
   - serving/sync/atomic-full-swap
   - serving/sync/partition-replace
+  - serving/testing/strict
   - consumption/access/data-api-openapi
   - consumption/access/direct-db-view
   - consumption/isolation/per-consumer-role
   - consumption/targets/bi-self-hosted
   - consumption/targets/web-mobile-app
+  - consumption/testing/standard
   - orchestration/execution/thin-orchestrator-containers
   - orchestration/model/asset-based
   - orchestration/engine/dagster
   - orchestration/trigger/scheduled-cron
   - orchestration/trigger/asset-freshness-driven
   - orchestration/parallelism/dynamic-fanout-partitioned
-  - orchestration/sla/sla-freshness-tiered
   - orchestration/runtime/single-node-vps
+  - orchestration/testing/standard
+  - observability/telemetry/metrics-and-otel
+  - observability/audit-ledger/full-audit-ledger
+  - observability/data-signals/freshness-sla
+  - observability/data-signals/volume-schema-drift
+  - observability/data-signals/reconciliation-drift
+  - observability/data-signals/serving-query-perf
+  - observability/alerting/sla-tiered-runbook
   - bridges/quality/dq-standard
   - bridges/pii/pii-mask-at-transform
   - bridges/contract/contract-enforced
@@ -62,5 +74,4 @@ modules:
   - git/data-ci/ci-static-unit
   - ops/hosting/vps-docker-compose
   - ops/secrets/env-vps
-  - ops/observability/metrics-and-tracing
   - ops/cost/cost-vps-resource

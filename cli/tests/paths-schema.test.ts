@@ -29,13 +29,14 @@ describe("paths", () => {
 });
 
 describe("schema & groups", () => {
-  it("defines 7 domains and 5 paired spec domains (excluding git and ops)", () => {
+  it("defines 8 domains and 6 paired spec domains (excluding git and ops)", () => {
     expect(DOMAINS).toEqual([
       "ingestion",
       "warehouse",
       "serving",
       "consumption",
       "orchestration",
+      "observability",
       "git",
       "ops",
     ]);
@@ -45,12 +46,14 @@ describe("schema & groups", () => {
       "serving",
       "consumption",
       "orchestration",
+      "observability",
     ]);
     expect(isSpecDomain("ingestion")).toBe(true);
+    expect(isSpecDomain("observability")).toBe(true);
     expect(isSpecDomain("git")).toBe(false);
     expect(isSpecDomain("ops")).toBe(false);
-    expect(getGuideFilename("ingestion")).toBe("INGESTION_GUIDE.md");
-    expect(getSpecFilename("ingestion")).toBe("INGESTION_SPEC.md");
+    expect(getGuideFilename("observability")).toBe("OBSERVABILITY_GUIDE.md");
+    expect(getSpecFilename("observability")).toBe("OBSERVABILITY_SPEC.md");
     expect(getPairedSpecFile("git")).toBeNull();
     expect(getPairedSpecFile("ops")).toBeNull();
     expect(DOMAIN_META.git.specFile).toBeNull();
@@ -59,14 +62,16 @@ describe("schema & groups", () => {
 
   it("marks expected multi-select and single-select groups accurately", () => {
     expect(isMultiSelectGroup("ingestion", "engine")).toBe(true);
-    expect(isMultiSelectGroup("ingestion", "topology")).toBe(false);
-    expect(isMultiSelectGroup("ingestion", "cadence")).toBe(false);
-    expect(isMultiSelectGroup("warehouse", "transform")).toBe(true);
-    expect(isMultiSelectGroup("warehouse", "engine")).toBe(false);
-    expect(isMultiSelectGroup("serving", "store")).toBe(true);
-    expect(isMultiSelectGroup("consumption", "access")).toBe(true);
-    expect(isMultiSelectGroup("orchestration", "trigger")).toBe(true);
-    expect(Object.keys(GROUP_META).length).toBeGreaterThanOrEqual(40);
+    expect(isMultiSelectGroup("ingestion", "testing")).toBe(false);
+    expect(isMultiSelectGroup("warehouse", "testing")).toBe(false);
+    expect(isMultiSelectGroup("serving", "testing")).toBe(false);
+    expect(isMultiSelectGroup("consumption", "testing")).toBe(false);
+    expect(isMultiSelectGroup("orchestration", "testing")).toBe(false);
+    expect(isMultiSelectGroup("observability", "data-signals")).toBe(true);
+    expect(isMultiSelectGroup("observability", "telemetry")).toBe(false);
+    expect(GROUP_META["ops/observability"]).toBeUndefined();
+    expect(GROUP_META["orchestration/sla"]).toBeUndefined();
+    expect(Object.keys(GROUP_META).length).toBeGreaterThanOrEqual(45);
     expect(formatRequirementLabel("ingest:cdc-capable")).toContain("CDC");
   });
 

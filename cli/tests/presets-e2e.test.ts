@@ -60,6 +60,7 @@ describe("4 presets E2E & partial domain compilation", () => {
       expect(kCode).toBe(0);
       expect(existsSync(join(dir, "docs/spec/PROJECT_SPEC.md"))).toBe(true);
       expect(existsSync(join(dir, "docs/spec/INGESTION_SPEC.md"))).toBe(true);
+      expect(existsSync(join(dir, "docs/spec/OBSERVABILITY_SPEC.md"))).toBe(true);
       expect(existsSync(join(dir, "docs/spec/GIT_SPEC.md"))).toBe(false);
       expect(existsSync(join(dir, "docs/spec/OPS_SPEC.md"))).toBe(false);
 
@@ -70,10 +71,13 @@ describe("4 presets E2E & partial domain compilation", () => {
         io: cap.io,
       });
       expect(iCode).toBe(0);
+      expect(existsSync(join(dir, "docs/guide/OBSERVABILITY_GUIDE.md"))).toBe(true);
 
       const agents = readFileSync(join(dir, "AGENTS.md"), "utf8");
       expect(agents).toContain("INGESTION_SPEC.md");
       expect(agents).toContain("INGESTION_GUIDE.md");
+      expect(agents).toContain("OBSERVABILITY_SPEC.md");
+      expect(agents).toContain("OBSERVABILITY_GUIDE.md");
       expect(agents).toContain("*(tanpa SPEC — aturan murni)*");
       expect(agents).not.toContain("GIT_SPEC.md");
       expect(agents).not.toContain("OPS_SPEC.md");
@@ -122,6 +126,7 @@ describe("4 presets E2E & partial domain compilation", () => {
     expect(existsSync(join(dir, "docs/guide/SERVING_GUIDE.md"))).toBe(true);
     expect(existsSync(join(dir, "docs/guide/GIT_GUIDE.md"))).toBe(true);
     expect(existsSync(join(dir, "docs/guide/INGESTION_GUIDE.md"))).toBe(false);
+    expect(existsSync(join(dir, "docs/guide/OBSERVABILITY_GUIDE.md"))).toBe(false);
     expect(existsSync(join(dir, "docs/guide/OPS_GUIDE.md"))).toBe(false);
   });
 
@@ -129,6 +134,7 @@ describe("4 presets E2E & partial domain compilation", () => {
     const checklist = generateSpecChecklist(catalog);
     expect(checklist).not.toContain("/_core");
     expect(checklist).toContain("vps-clickhouse-pg-serving");
+    expect(checklist).toContain("OBSERVABILITY_SPEC.md");
 
     const html = generateWebFormHtml(catalog);
     expect(html).not.toContain("—");
@@ -145,6 +151,6 @@ describe("4 presets E2E & partial domain compilation", () => {
       selectedModuleIds: preset.config.modules,
     });
     const compiled = compileGuides({ resolved, catalogVersion: catalog.version, presetId: preset.config.id });
-    expect(compiled).toHaveLength(7);
+    expect(compiled).toHaveLength(8);
   });
 });

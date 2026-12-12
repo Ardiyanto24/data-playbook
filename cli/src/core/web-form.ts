@@ -741,7 +741,7 @@ export function generateWebFormHtml(catalog: Catalog): string {
 
       <section class="panel" id="sec-project" aria-labelledby="h-project">
         <h2 id="h-project">2. Folder Output & Domain Aktif</h2>
-        <p class="panel-sub">5 domain data inti memiliki pasangan file SPEC dan GUIDE; domain Git dan Ops hanya menghasilkan file GUIDE aturan.</p>
+        <p class="panel-sub">6 domain data &amp; observability memiliki pasangan file SPEC dan GUIDE; domain Git dan Ops hanya menghasilkan file GUIDE aturan.</p>
         <div class="controls-row">
           <div class="field">
             <label for="outDirInput">Folder output GUIDE</label>

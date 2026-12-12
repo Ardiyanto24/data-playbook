@@ -12,6 +12,7 @@ export const DOMAIN_SECTION_ORDER: readonly ModuleDomain[] = [
   "serving",
   "consumption",
   "orchestration",
+  "observability",
   "bridge",
   "git",
   "ops",
@@ -68,16 +69,25 @@ export const DOMAIN_META: Readonly<Record<ModuleDomain, DomainDisplayMeta>> = {
     label: "Orchestration",
     hint: DOMAIN_GUIDE_FILES.orchestration,
     description:
-      "Model eksekusi, DAG/Asset paradigm, engine orchestrator, trigger/sensor, parallelism/backfill, SLA/alert, & runtime.",
+      "Model eksekusi, DAG/Asset paradigm, engine orchestrator, trigger/sensor, parallelism/backfill, testing, & runtime.",
     guideFile: DOMAIN_GUIDE_FILES.orchestration,
     specFile: DOMAIN_SPEC_FILES.orchestration,
+  },
+  observability: {
+    id: "observability",
+    label: "Observability & Monitoring",
+    hint: DOMAIN_GUIDE_FILES.observability,
+    description:
+      "Instrumentasi run_id lintas tahap, telemetry/tracing, tabel audit ledger, sinyal data observability, & SLA/alerting.",
+    guideFile: DOMAIN_GUIDE_FILES.observability,
+    specFile: DOMAIN_SPEC_FILES.observability,
   },
   bridge: {
     id: "bridge",
     label: "Bridges Lintas-Domain",
     hint: "Sinkronisasi Ingestion <-> DWH <-> Serving <-> Consumption <-> Ops",
     description:
-      "Aturan berpasangan lintas-pipeline: disiplin Data Quality, Governance & PII, Data Contract, serta Data Lineage.",
+      "Aturan berpasangan lintas-pipeline: disiplin Data Quality runtime, Governance & PII, Data Contract, serta Data Lineage.",
     guideFile: null,
     specFile: null,
   },
@@ -94,7 +104,7 @@ export const DOMAIN_META: Readonly<Record<ModuleDomain, DomainDisplayMeta>> = {
     label: "Infra & Ops",
     hint: DOMAIN_GUIDE_FILES.ops,
     description:
-      "Topologi hosting VPS/Cloud/K8s, manajemen secret, observability, & guardrail biaya/storage (tanpa file SPEC).",
+      "Topologi hosting VPS/Cloud/K8s, manajemen secret, & guardrail biaya/storage (tanpa file SPEC).",
     guideFile: DOMAIN_GUIDE_FILES.ops,
     specFile: null,
   },
@@ -157,6 +167,12 @@ export const GROUP_META: Readonly<Record<string, GroupDisplayMeta>> = {
     order: 80,
     multiple: false,
   },
+  "ingestion/testing": {
+    title: "Level Testing Ingestion (Pre-Deploy Dev & CI)",
+    description: "Kedalaman unit test, mock HTTP, integration test Docker lokal, dan uji idempotency/backfill.",
+    order: 90,
+    multiple: false,
+  },
 
   // Warehouse
   "warehouse/paradigm": {
@@ -207,6 +223,12 @@ export const GROUP_META: Readonly<Record<string, GroupDisplayMeta>> = {
     order: 80,
     multiple: false,
   },
+  "warehouse/testing": {
+    title: "Level Testing Warehouse (Pre-Deploy Dev & CI)",
+    description: "Kedalaman SQL unit test, uji kesetaraan incremental vs full-refresh, isolasi tenant, dan regression mart.",
+    order: 90,
+    multiple: false,
+  },
 
   // Serving
   "serving/topology": {
@@ -251,6 +273,12 @@ export const GROUP_META: Readonly<Record<string, GroupDisplayMeta>> = {
     order: 70,
     multiple: true,
   },
+  "serving/testing": {
+    title: "Level Testing Serving (Pre-Deploy Dev & CI)",
+    description: "Kedalaman uji loader, atomic swap/merge lokal, rollback *_prev, ghost records, dan anti-lock.",
+    order: 80,
+    multiple: false,
+  },
 
   // Consumption
   "consumption/access": {
@@ -276,6 +304,12 @@ export const GROUP_META: Readonly<Record<string, GroupDisplayMeta>> = {
     description: "Semantic layer, embedded analytics, atau scheduled file export.",
     order: 40,
     multiple: true,
+  },
+  "consumption/testing": {
+    title: "Level Testing Consumption (Pre-Deploy Dev & CI)",
+    description: "Kedalaman uji kontrak view/OpenAPI, uji negatif hak akses/RLS, dan EXPLAIN ANALYZE jalur panas.",
+    order: 50,
+    multiple: false,
   },
 
   // Orchestration
@@ -309,16 +343,42 @@ export const GROUP_META: Readonly<Record<string, GroupDisplayMeta>> = {
     order: 50,
     multiple: false,
   },
-  "orchestration/sla": {
-    title: "Kebijakan SLA & Alerting",
-    description: "Alert gagal dasar atau SLA/freshness miss bertingkat anti-spam.",
-    order: 60,
-    multiple: false,
-  },
   "orchestration/runtime": {
     title: "Topologi Runtime Orchestrator",
     description: "Single-node VPS, multi-worker queue, atau Kubernetes/Managed Cloud.",
+    order: 60,
+    multiple: false,
+  },
+  "orchestration/testing": {
+    title: "Level Testing Orchestration (Pre-Deploy Dev & CI)",
+    description: "Kedalaman DAG integrity test, verifikasi kebijakan pool/timeout, uji circuit breaker, dan dry-run backfill.",
     order: 70,
+    multiple: false,
+  },
+
+  // Observability
+  "observability/telemetry": {
+    title: "Stack Telemetry, Logging & Tracing",
+    description: "Structured JSON logs, error tracking ber-PII scrub, atau Prometheus/Grafana/OpenTelemetry end-to-end.",
+    order: 10,
+    multiple: false,
+  },
+  "observability/audit-ledger": {
+    title: "Tabel Audit & Metadata Ledger",
+    description: "Pencatatan ringkasan eksekusi, hasil DQ, dan status sync ke tabel terstruktur yang mudah di-query.",
+    order: 20,
+    multiple: false,
+  },
+  "observability/data-signals": {
+    title: "Sinyal Data & Infra Observability",
+    description: "Sinyal deteksi silent data failure: SLA freshness, volume/schema drift, rekonsiliasi, & performa Serving/cost.",
+    order: 30,
+    multiple: true,
+  },
+  "observability/alerting": {
+    title: "Kebijakan SLA, Alerting & Runbook",
+    description: "Notifikasi gagal dasar atau SLA/freshness miss bertingkat anti-spam dengan tautan runbook.",
+    order: 40,
     multiple: false,
   },
 
@@ -387,16 +447,10 @@ export const GROUP_META: Readonly<Record<string, GroupDisplayMeta>> = {
     order: 20,
     multiple: false,
   },
-  "ops/observability": {
-    title: "Observability & Monitoring Pipeline",
-    description: "Structured logs + webhook atau stack metrik Prometheus/Grafana.",
-    order: 30,
-    multiple: false,
-  },
   "ops/cost": {
     title: "Disiplin Biaya & Storage Lifecycle",
     description: "Guard resource/disk VPS atau FinOps biaya query/storage cloud.",
-    order: 40,
+    order: 30,
     multiple: false,
   },
 };

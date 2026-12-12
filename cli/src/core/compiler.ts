@@ -28,6 +28,7 @@ const DOMAIN_TITLES: Readonly<Record<Domain, string>> = {
   serving: "Panduan Serving Layer (SERVING_GUIDE)",
   consumption: "Panduan Consumption App & BI (CONSUMPTION_GUIDE)",
   orchestration: "Panduan Orchestration (ORCHESTRATION_GUIDE)",
+  observability: "Panduan Observability & Monitoring (OBSERVABILITY_GUIDE)",
   git: "Panduan Git & CI/CD Data Engineering (GIT_GUIDE)",
   ops: "Panduan Infrastruktur & Operasional Data (OPS_GUIDE)",
 };

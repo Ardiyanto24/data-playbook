@@ -1,5 +1,5 @@
-<!-- data-playbook-form:md | catalog v1.0.0 -->
-<!-- Dihasilkan otomatis dari katalog data-playbook (144 modul, 4 preset). -->
+<!-- data-playbook-form:md | catalog v1.1.0 -->
+<!-- Dihasilkan otomatis dari katalog data-playbook (168 modul, 4 preset). -->
 
 # Formulir Pemilihan Standar Proyek Data Engineering (`data-playbook`)
 
@@ -34,10 +34,10 @@ Edit nilai di dalam backtick jika berbeda dari default:
 
 | Preset ID | Domain Aktif | Ringkasan Stack |
 |---|---|---|
-| `bigquery-airflow-cloud` | ingestion, warehouse, serving, consumption, orchestration, git, ops | Stack Cloud Managed skala tim multi-role dengan Airbyte/dlt/CDC, BigQuery + dbt multi-tenant SCD2, Multi-Store Serving (Postgres + Direct BigQuery), Data API OpenAPI + Semantic Layer + RLS, Apache Airflow K8s, serta Strict DQ/PII/FinOps |
-| `duckdb-dbt-pg-lite` | ingestion, warehouse, serving, consumption, orchestration, git, ops | Stack modern hemat resource di 1 VPS untuk solo/tim kecil dengan dlt modular multi-cadence, DuckDB + dbt OBT, PostgreSQL Serving via DuckDB ATTACH, Direct DB View, dan Kestra |
-| `pg-all-in-one-mvp` | ingestion, warehouse, serving, consumption, orchestration, git, ops | Stack pragmatis 1 engine PostgreSQL untuk DWH dan schema serving pada 1 VPS dengan Python/SQL COPY single-app, dbt 2-layer Kimball, Direct DB View, dan Lightweight Scheduler |
-| `vps-clickhouse-pg-serving` | ingestion, warehouse, serving, consumption, orchestration, git, ops | Stack self-hosted VPS multi-cadence dengan dlt/Python isolated extractors, ClickHouse DWH + dbt Medallion/Kimball+OBT, PostgreSQL Serving (multi-cadence push, rolling hot window), Data API OpenAPI + BI internal, dan Dagster asset-based |
+| `bigquery-airflow-cloud` | ingestion, warehouse, serving, consumption, orchestration, observability, git, ops | Stack Cloud Managed skala tim multi-role dengan Airbyte/dlt/CDC, BigQuery + dbt multi-tenant SCD2, Multi-Store Serving (Postgres + Direct BigQuery), Data API OpenAPI + Semantic Layer + RLS, Apache Airflow K8s, Testing Ketat, serta Observability & FinOps penuh |
+| `duckdb-dbt-pg-lite` | ingestion, warehouse, serving, consumption, orchestration, observability, git, ops | Stack modern hemat resource di 1 VPS untuk solo/tim kecil dengan dlt modular multi-cadence, DuckDB + dbt OBT, PostgreSQL Serving via DuckDB ATTACH, Direct DB View, Kestra, dan Observability ringan |
+| `pg-all-in-one-mvp` | ingestion, warehouse, serving, consumption, orchestration, observability, git, ops | Stack pragmatis 1 engine PostgreSQL untuk DWH dan schema serving pada 1 VPS dengan Python/SQL COPY single-app, dbt 2-layer Kimball, Direct DB View, Lightweight Scheduler, dan Observability ringan |
+| `vps-clickhouse-pg-serving` | ingestion, warehouse, serving, consumption, orchestration, observability, git, ops | Stack self-hosted VPS multi-cadence dengan dlt/Python isolated extractors, ClickHouse DWH + dbt Medallion/Kimball+OBT, PostgreSQL Serving (multi-cadence push, rolling hot window), Data API OpenAPI + BI internal, Dagster asset-based, dan Observability penuh |
 
 ---
 
@@ -49,9 +49,10 @@ Centang domain yang digunakan proyek ini. Modul `_core` setiap domain aktif otom
 - [x] `warehouse` **Warehouse & Transform** (`WAREHOUSE_GUIDE.md` + `WAREHOUSE_SPEC.md`): Arsitektur DWH (ETL/ELT, layering, modeling, topologi), storage engine, tool transformasi, tenancy, & SCD.
 - [x] `serving` **Serving Layer** (`SERVING_GUIDE.md` + `SERVING_SPEC.md`): Topologi serving store, push cadence, DDL, retensi hot-window, target store, pusher, & strategi sync zero-downtime.
 - [x] `consumption` **Consumption (App & BI)** (`CONSUMPTION_GUIDE.md` + `CONSUMPTION_SPEC.md`): Jalur akses ke Serving (Direct DB View vs Data API OpenAPI), isolasi role/RLS, target konsumen BI/App, & add-ons.
-- [x] `orchestration` **Orchestration** (`ORCHESTRATION_GUIDE.md` + `ORCHESTRATION_SPEC.md`): Model eksekusi, DAG/Asset paradigm, engine orchestrator, trigger/sensor, parallelism/backfill, SLA/alert, & runtime.
+- [x] `orchestration` **Orchestration** (`ORCHESTRATION_GUIDE.md` + `ORCHESTRATION_SPEC.md`): Model eksekusi, DAG/Asset paradigm, engine orchestrator, trigger/sensor, parallelism/backfill, testing, & runtime.
+- [x] `observability` **Observability & Monitoring** (`OBSERVABILITY_GUIDE.md` + `OBSERVABILITY_SPEC.md`): Instrumentasi run_id lintas tahap, telemetry/tracing, tabel audit ledger, sinyal data observability, & SLA/alerting.
 - [x] `git` **Git & CI/CD** (`GIT_GUIDE.md` *(aturan murni)*): Branching, skala tim/CODEOWNERS, strategi versioning, & mode Data CI (tanpa file SPEC).
-- [x] `ops` **Infra & Ops** (`OPS_GUIDE.md` *(aturan murni)*): Topologi hosting VPS/Cloud/K8s, manajemen secret, observability, & guardrail biaya/storage (tanpa file SPEC).
+- [x] `ops` **Infra & Ops** (`OPS_GUIDE.md` *(aturan murni)*): Topologi hosting VPS/Cloud/K8s, manajemen secret, & guardrail biaya/storage (tanpa file SPEC).
 
 ---
 
@@ -127,6 +128,14 @@ Batalkan seluruh batch atau alihkan baris cacat ke quarantine/DLQ.
 - [ ] `ingestion/bad-records/fail-all` **Fail-All (Zero Partial Corrupt Data)**: Kebijakan ketat di mana satu baris cacat membatalkan seluruh batch secara atomik untuk menjamin integritas penuh pada data transaksi atau keuangan
 - [ ] `ingestion/bad-records/quarantine-dlq` **Quarantine / Dead-Letter Queue (DLQ)**: Pemisahan baris cacat ke tabel atau folder _quarantine beserta alasan error sambil tetap memuat baris valid, dilengkapi batas ambang kegagalan dan alur replay
 
+### Level Testing Ingestion (Pre-Deploy Dev & CI) (Pilih 1)
+
+Kedalaman unit test, mock HTTP, integration test Docker lokal, dan uji idempotency/backfill.
+
+- [ ] `ingestion/testing/light` **Testing Ingestion Ringan (MVP)**: Unit test pre-deploy ringan untuk parser, validasi field kunci, dan pemetaan payload memakai fixture sintetis bebas PII.
+- [ ] `ingestion/testing/standard` **Testing Ingestion Standar (Produksi)**: Unit test pagination/retry 429/token lock dengan mock HTTP ditambah integration test loader terhadap Docker DB atau Object Storage lokal.
+- [ ] `ingestion/testing/strict` **Testing Ingestion Ketat (Production Critical)**: Cakupan penuh testing standar ditambah uji idempotency & backfill otomatis (re-run 2x nol duplikat), uji quarantine bad-records, dan contract schema test.
+
 ---
 
 ## 2. Warehouse & Transform
@@ -200,6 +209,14 @@ Overwrite terbaru (SCD Type 1) atau simpan riwayat perubahan (SCD Type 2).
 - [ ] `warehouse/scd/scd-type-1` **SCD Type 1 (Overwrite Current State)**: Dimensi hanya menyimpan atribut kondisi terbaru tanpa melacak riwayat perubahan nilai lama
 - [ ] `warehouse/scd/scd-type-2` **SCD Type 2 (Full Change History)**: Dimensi menyimpan seluruh riwayat perubahan atribut dengan valid_from, valid_to, is_current, dan surrogate key per versi
 
+### Level Testing Warehouse (Pre-Deploy Dev & CI) (Pilih 1)
+
+Kedalaman SQL unit test, uji kesetaraan incremental vs full-refresh, isolasi tenant, dan regression mart.
+
+- [ ] `warehouse/testing/light` **Testing Warehouse Ringan (MVP)**: Validasi sintaks/compile SQL (dbt parse atau SQL dry-run) dan pengujian logika kalkulasi bisnis paling kritis sebelum deploy.
+- [ ] `warehouse/testing/standard` **Testing Warehouse Standar (Produksi)**: SQL unit test pre-deploy (dbt unit test, SQLMesh, atau DuckDB lokal) untuk rumus bisnis, edge case NULL/timezone/refund, dan dimensi SCD.
+- [ ] `warehouse/testing/strict` **Testing Warehouse Ketat (Production Critical)**: Cakupan penuh testing standar ditambah uji kesetaraan incremental vs full-refresh, uji isolasi tenant, dan regression snapshot mart di CI.
+
 ---
 
 ## 3. Serving Layer
@@ -263,6 +280,14 @@ Pola pembaruan tabel serving secara zero-downtime dan idempoten.
 - [ ] `serving/sync/partition-replace` **Partition Replace / Sliding-Window Swap**: Pembaruan tabel fakta besar dengan membangun ulang partisi staging untuk rentang tanggal tertentu (misalnya H-7 hingga hari ini) lalu menukar partisi secara atomik.
 - [ ] `serving/sync/reverse-etl-push` **Reverse ETL / Operational API Push**: Mendorong hasil mart DWH ke endpoint REST API, Webhook, atau sistem operasional eksternal dengan idempotency key, rate-limit control, diff detection, dan DLQ baris gagal.
 
+### Level Testing Serving (Pre-Deploy Dev & CI) (Pilih 1)
+
+Kedalaman uji loader, atomic swap/merge lokal, rollback *_prev, ghost records, dan anti-lock.
+
+- [ ] `serving/testing/light` **Testing Serving Ringan (MVP)**: Pengujian dasar bulk loader, tipe kolom target, dan verifikasi jumlah baris pada database Serving lokal.
+- [ ] `serving/testing/standard` **Testing Serving Standar (Produksi)**: Integration test loader terhadap Postgres/Serving DB container lokal mencakup atomic swap atau staging-merge dan uji rekonsiliasi count & sum.
+- [ ] `serving/testing/strict` **Testing Serving Ketat (Production Critical)**: Cakupan penuh testing standar ditambah uji rollback *_prev, uji delete propagation / ghost records, dan uji consistency group anti-lock saat query baca aktif.
+
 ---
 
 ## 4. Consumption (App & BI)
@@ -299,6 +324,14 @@ Semantic layer, embedded analytics, atau scheduled file export.
 - [ ] `consumption/addons/semantic-metric-layer` **Semantic & Metric Layer**: Lapisan definisi metrik tunggal (Cube, dbt Semantic Layer, atau Metric Catalog terversi) di atas Serving/DWH untuk mencegah metric drift lintas BI Tools, Data API, dan analis.
 - [ ] `consumption/addons/embedded-analytics` **Embedded Analytics (Dashboard & Chart Tertanam)**: Standar keamanan, signed token/JWT berumur pendek, locked tenant filter server-side, isolasi performa, dan proteksi iframe/SDK untuk dashboard analitik yang tertanam di aplikasi web.
 - [ ] `consumption/addons/file-feed-export` **Scheduled & On-Demand File Feed Export**: Standar pengiriman dan unduhan data massal dalam format CSV, Excel, atau Parquet via presigned URL berdurasi singkat, SFTP, atau asynchronous export job yang aman anti-OOM dan anti-CSV injection.
+
+### Level Testing Consumption (Pre-Deploy Dev & CI) (Pilih 1)
+
+Kedalaman uji kontrak view/OpenAPI, uji negatif hak akses/RLS, dan EXPLAIN ANALYZE jalur panas.
+
+- [ ] `consumption/testing/light` **Testing Consumption Ringan (MVP)**: Smoke test terhadap curated view kontrak atau endpoint Data API utama untuk memastikan skema dan respons dasar valid.
+- [ ] `consumption/testing/standard` **Testing Consumption Standar (Produksi)**: Uji kontrak view/OpenAPI (filter, pagination, auth, error handling) ditambah uji negatif hak akses role read-only (bi_reader/app_reader).
+- [ ] `consumption/testing/strict` **Testing Consumption Ketat (Production Critical)**: Cakupan penuh testing standar ditambah uji negatif isolasi RLS multi-tenant, verifikasi EXPLAIN ANALYZE jalur panas Serving, dan backward-compatibility test.
 
 ---
 
@@ -346,13 +379,6 @@ Eksekusi sekuensial sederhana atau dynamic fan-out terpartisi.
 - [ ] `orchestration/parallelism/sequential-simple` **Sequential & Simple Batch Execution**: Eksekusi task secara sekuensial atau batch kecil berurutan yang aman untuk sumber dengan rate-limit ketat serta host VPS berkapasitas terbatas.
 - [ ] `orchestration/parallelism/dynamic-fanout-partitioned` **Dynamic Fan-Out & Partitioned Backfill**: Eksekusi paralel dinamis per partisi tanggal, tenant, atau sumber (dynamic task mapping / partitioned runs) dengan batas concurrency dan pool yang terkontrol.
 
-### Kebijakan SLA & Alerting (Pilih 1)
-
-Alert gagal dasar atau SLA/freshness miss bertingkat anti-spam.
-
-- [ ] `orchestration/sla/basic-failure-alert` **Basic Failure Alerting**: Notifikasi otomatis saat task atau pipeline gagal melalui webhook Slack, Telegram, atau Email dengan konteks diagnostik ringkas dan bebas secret.
-- [ ] `orchestration/sla/sla-freshness-tiered` **Tiered SLA & Freshness Alerting**: Pemantauan SLA jadwal, kesegaran aset (freshness miss), klasifikasi severity bertingkat (Critical vs Warning), dan deduplikasi anti-alert-fatigue.
-
 ### Topologi Runtime Orchestrator (Pilih 1)
 
 Single-node VPS, multi-worker queue, atau Kubernetes/Managed Cloud.
@@ -361,9 +387,55 @@ Single-node VPS, multi-worker queue, atau Kubernetes/Managed Cloud.
 - [ ] `orchestration/runtime/multi-worker-queue` **Multi-Worker Queue Runtime**: Eksekusi terdistribusi berbasis antrean broker (mis. CeleryExecutor + Redis atau Prefect/Dagster multi-worker) dengan routing queue per profil beban.
 - [ ] `orchestration/runtime/kubernetes-or-managed` **Kubernetes / Managed Cloud Runtime**: Eksekusi elastis berbasis pod dinamis (KubernetesExecutor/K8s Jobs) atau Managed Orchestrator Cloud dengan Workload Identity, pod resource spec, dan auto-cleanup.
 
+### Level Testing Orchestration (Pre-Deploy Dev & CI) (Pilih 1)
+
+Kedalaman DAG integrity test, verifikasi kebijakan pool/timeout, uji circuit breaker, dan dry-run backfill.
+
+- [ ] `orchestration/testing/light` **Testing Orchestration Ringan (MVP)**: DAG integrity test otomatis memastikan seluruh definisi DAG/Asset dapat di-parse bebas syntax error dan bebas siklus (cycle).
+- [ ] `orchestration/testing/standard` **Testing Orchestration Standar (Produksi)**: DAG integrity test ditambah verifikasi otomatis kebijakan wajib (catchup=False, execution_timeout, pool, max_active_runs) dan unit test branching/sensor.
+- [ ] `orchestration/testing/strict` **Testing Orchestration Ketat (Production Critical)**: Cakupan penuh testing standar ditambah uji circuit breaker (push_serving diblokir saat quality_gate gagal) dan dry-run backfill/staging end-to-end.
+
 ---
 
-## 6. Bridges Lintas-Domain
+## 6. Observability & Monitoring
+
+Modul wajib `observability/_core` otomatis ikut saat domain `observability` aktif. Output: `OBSERVABILITY_GUIDE.md`. Pasangan spesifikasi proyek: `docs/spec/OBSERVABILITY_SPEC.md`.
+
+### Stack Telemetry, Logging & Tracing (Pilih 1)
+
+Structured JSON logs, error tracking ber-PII scrub, atau Prometheus/Grafana/OpenTelemetry end-to-end.
+
+- [ ] `observability/telemetry/logs-only` **Telemetry: Structured JSON Logs Terpusat (Ringan)**: Observabilitas hemat resource berbasis structured JSON logs di stdout/stderr dengan rotasi log Docker tanpa server metrik eksternal.
+- [ ] `observability/telemetry/logs-and-error-tracking` **Telemetry: Structured Logs + Error Tracking (Sentry)**: Structured JSON logs dilengkapi pelacakan exception & stack trace terpusat (Sentry atau GlitchTip) dengan PII scrubbing dan tagging run_id.
+- [ ] `observability/telemetry/metrics-and-otel` **Telemetry: Prometheus, Grafana & OpenTelemetry Tracing**: Observabilitas produksi penuh dengan metrik time-series (Prometheus/Grafana), distributed trace_id OpenTelemetry lintas tahap, dan dashboard SLA.
+
+### Tabel Audit & Metadata Ledger (Pilih 1)
+
+Pencatatan ringkasan eksekusi, hasil DQ, dan status sync ke tabel terstruktur yang mudah di-query.
+
+- [ ] `observability/audit-ledger/none` **Audit Ledger: Tanpa Tabel Ledger Terpisah**: Pemantauan status eksekusi cukup mengandalkan log terstruktur dan UI bawaan Orchestrator tanpa membangun tabel audit khusus di database.
+- [ ] `observability/audit-ledger/sync-status-only` **Audit Ledger: Tabel Status Sync Serving (serving_sync_status)**: Menyimpan riwayat sinkronisasi, kesegaran data, dan hasil rekonsiliasi DWH ke Serving dalam tabel ops.serving_sync_status.
+- [ ] `observability/audit-ledger/full-audit-ledger` **Audit Ledger: Full Pipeline Metadata Ledger (SQL/BI Queryable)**: Pencatatan terstruktur seluruh siklus data ke tabel ops.pipeline_runs, ops.dq_results, dan ops.serving_sync_status untuk audit, SLA, dan dashboard kesehatan pipeline.
+
+### Sinyal Data & Infra Observability (Pilih 0 atau lebih)
+
+Sinyal deteksi silent data failure: SLA freshness, volume/schema drift, rekonsiliasi, & performa Serving/cost.
+
+- [ ] `observability/data-signals/freshness-sla` **Data Signal: Freshness & SLA Jam Tayang**: Pemantauan keterlambatan kedatangan data di Raw, penyelesaian Mart, dan kesegaran Serving terhadap target SLA di OBSERVABILITY_SPEC.md.
+- [ ] `observability/data-signals/volume-schema-drift` **Data Signal: Volume Anomaly, Schema Drift & Null Spike**: Deteksi otomatis penurunan/lonjakan jumlah baris terhadap baseline historis, perubahan skema tak terduga, dan lonjakan rasio NULL.
+- [ ] `observability/data-signals/reconciliation-drift` **Data Signal: Cross-Layer Reconciliation Drift (Source <-> DWH <-> Serving)**: Pemantauan berkelanjutan atas selisih jumlah baris dan total agregat metrik kunci antar-lapisan untuk mendeteksi data hilang atau terduplikasi.
+- [ ] `observability/data-signals/serving-query-perf` **Data Signal: Performa Query Serving, Infra VPS & Cost Telemetry**: Pemantauan slow query, p95 latency, saturasi connection pool Serving DB, disk/WAL lag VPS, serta bytes_scanned dan tren biaya DWH.
+
+### Kebijakan SLA, Alerting & Runbook (Pilih 1)
+
+Notifikasi gagal dasar atau SLA/freshness miss bertingkat anti-spam dengan tautan runbook.
+
+- [ ] `observability/alerting/basic-webhook` **Alerting: Basic Failure Webhook (Slack / Telegram / Email)**: Notifikasi kegagalan pipeline dasar ke satu kanal webhook/chat dengan format pesan ringkas ber-run_id tanpa sistem eskalasi kompleks.
+- [ ] `observability/alerting/sla-tiered-runbook` **Alerting: SLA Freshness Miss, Severity Tiering & Runbook**: Kebijakan alerting produksi bertingkat (Critical vs Warning) mencakup SLA/freshness miss, anti-alert-fatigue grouping, dan tautan runbook.
+
+---
+
+## 7. Bridges Lintas-Domain
 
 Pilih bagian ini bila proyek memakai minimal 2 domain data inti. Modul `bridges/conventions/_core` otomatis disertakan bila ada bridge aktif.
 
@@ -399,7 +471,7 @@ Lineage bawaan tool atau Data Catalog pusat (OpenLineage).
 
 ---
 
-## 7. Git & CI/CD
+## 8. Git & CI/CD
 
 Modul wajib `git/_core` otomatis ikut saat domain `git` aktif. Output: `GIT_GUIDE.md`. Domain ini murni aturan teknis (tanpa file SPEC).
 
@@ -433,7 +505,7 @@ Static lint + unit test lokal atau Slim CI / ephemeral PR schema.
 
 ---
 
-## 8. Infra & Ops
+## 9. Infra & Ops
 
 Modul wajib `ops/_core` otomatis ikut saat domain `ops` aktif. Output: `OPS_GUIDE.md`. Domain ini murni aturan teknis (tanpa file SPEC).
 
@@ -452,13 +524,6 @@ Pengelolaan kredensial sumber, DWH, Serving, dan PII salt per environment.
 - [ ] `ops/secrets/env-vps` **Manajemen Secret: .env Terkunci & GitHub Secrets (VPS)**: Pengelolaan rahasia pragmatis untuk VPS: template .env.example di Git, GitHub Environment Secrets untuk CI/CD, serta file .env.prod chmod 600 atau Docker Secrets di server.
 - [ ] `ops/secrets/cloud-secret-manager` **Manajemen Secret: Cloud Secret Manager**: Pengelolaan rahasia terpusat melalui GCP Secret Manager, AWS Secrets Manager, atau Azure Key Vault dengan akses berbasis IAM, versioning, audit log, dan rotasi.
 - [ ] `ops/secrets/vault-infisical` **Manajemen Secret: Vault / Infisical / Doppler**: Pengelolaan secret cloud-agnostic berbasis HashiCorp Vault, Infisical, atau Doppler dengan machine identity, secret injection per environment, dan audit trail terpusat.
-
-### Observability & Monitoring Pipeline (Pilih 1)
-
-Structured logs + webhook atau stack metrik Prometheus/Grafana.
-
-- [ ] `ops/observability/logs-and-webhook` **Observability: Structured JSON Logs & Alert Webhook**: Observability ringan berbasis structured JSON logs dengan correlation ID, log rotation host, healthcheck dasar, dan notifikasi webhook Slack/Telegram/Email.
-- [ ] `ops/observability/metrics-and-tracing` **Observability: Metrics, Dashboards & Tracing (Prometheus / Grafana / Loki / Sentry)**: Stack observability penuh untuk memantau metrik pipeline, antrean worker, kesehatan host/DB (CPU/RAM/disk/WAL), kesegaran data, pertumbuhan tabel, serta error tracking.
 
 ### Disiplin Biaya & Storage Lifecycle (Pilih 1)
 

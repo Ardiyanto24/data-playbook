@@ -26,6 +26,7 @@ var DOMAINS = [
   "serving",
   "consumption",
   "orchestration",
+  "observability",
   "git",
   "ops"
 ];
@@ -35,7 +36,8 @@ var SPEC_DOMAINS = [
   "warehouse",
   "serving",
   "consumption",
-  "orchestration"
+  "orchestration",
+  "observability"
 ];
 var SpecDomainSchema = z.enum(SPEC_DOMAINS);
 var MODULE_DOMAINS = [...DOMAINS, "bridge"];
@@ -47,6 +49,7 @@ var DOMAIN_GUIDE_FILES = {
   serving: "SERVING_GUIDE.md",
   consumption: "CONSUMPTION_GUIDE.md",
   orchestration: "ORCHESTRATION_GUIDE.md",
+  observability: "OBSERVABILITY_GUIDE.md",
   git: "GIT_GUIDE.md",
   ops: "OPS_GUIDE.md"
 };
@@ -55,7 +58,8 @@ var DOMAIN_SPEC_FILES = {
   warehouse: "WAREHOUSE_SPEC.md",
   serving: "SERVING_SPEC.md",
   consumption: "CONSUMPTION_SPEC.md",
-  orchestration: "ORCHESTRATION_SPEC.md"
+  orchestration: "ORCHESTRATION_SPEC.md",
+  observability: "OBSERVABILITY_SPEC.md"
 };
 var SPEC_DOMAIN_SET = new Set(SPEC_DOMAINS);
 function isSpecDomain(domain) {
@@ -375,6 +379,7 @@ var DOMAIN_SECTION_ORDER = [
   "serving",
   "consumption",
   "orchestration",
+  "observability",
   "bridge",
   "git",
   "ops"
@@ -416,15 +421,23 @@ var DOMAIN_META = {
     id: "orchestration",
     label: "Orchestration",
     hint: DOMAIN_GUIDE_FILES.orchestration,
-    description: "Model eksekusi, DAG/Asset paradigm, engine orchestrator, trigger/sensor, parallelism/backfill, SLA/alert, & runtime.",
+    description: "Model eksekusi, DAG/Asset paradigm, engine orchestrator, trigger/sensor, parallelism/backfill, testing, & runtime.",
     guideFile: DOMAIN_GUIDE_FILES.orchestration,
     specFile: DOMAIN_SPEC_FILES.orchestration
+  },
+  observability: {
+    id: "observability",
+    label: "Observability & Monitoring",
+    hint: DOMAIN_GUIDE_FILES.observability,
+    description: "Instrumentasi run_id lintas tahap, telemetry/tracing, tabel audit ledger, sinyal data observability, & SLA/alerting.",
+    guideFile: DOMAIN_GUIDE_FILES.observability,
+    specFile: DOMAIN_SPEC_FILES.observability
   },
   bridge: {
     id: "bridge",
     label: "Bridges Lintas-Domain",
     hint: "Sinkronisasi Ingestion <-> DWH <-> Serving <-> Consumption <-> Ops",
-    description: "Aturan berpasangan lintas-pipeline: disiplin Data Quality, Governance & PII, Data Contract, serta Data Lineage.",
+    description: "Aturan berpasangan lintas-pipeline: disiplin Data Quality runtime, Governance & PII, Data Contract, serta Data Lineage.",
     guideFile: null,
     specFile: null
   },
@@ -440,7 +453,7 @@ var DOMAIN_META = {
     id: "ops",
     label: "Infra & Ops",
     hint: DOMAIN_GUIDE_FILES.ops,
-    description: "Topologi hosting VPS/Cloud/K8s, manajemen secret, observability, & guardrail biaya/storage (tanpa file SPEC).",
+    description: "Topologi hosting VPS/Cloud/K8s, manajemen secret, & guardrail biaya/storage (tanpa file SPEC).",
     guideFile: DOMAIN_GUIDE_FILES.ops,
     specFile: null
   }
@@ -495,6 +508,12 @@ var GROUP_META = {
     order: 80,
     multiple: false
   },
+  "ingestion/testing": {
+    title: "Level Testing Ingestion (Pre-Deploy Dev & CI)",
+    description: "Kedalaman unit test, mock HTTP, integration test Docker lokal, dan uji idempotency/backfill.",
+    order: 90,
+    multiple: false
+  },
   // Warehouse
   "warehouse/paradigm": {
     title: "Paradigma Alur Transformasi",
@@ -544,6 +563,12 @@ var GROUP_META = {
     order: 80,
     multiple: false
   },
+  "warehouse/testing": {
+    title: "Level Testing Warehouse (Pre-Deploy Dev & CI)",
+    description: "Kedalaman SQL unit test, uji kesetaraan incremental vs full-refresh, isolasi tenant, dan regression mart.",
+    order: 90,
+    multiple: false
+  },
   // Serving
   "serving/topology": {
     title: "Topologi Serving Layer",
@@ -587,6 +612,12 @@ var GROUP_META = {
     order: 70,
     multiple: true
   },
+  "serving/testing": {
+    title: "Level Testing Serving (Pre-Deploy Dev & CI)",
+    description: "Kedalaman uji loader, atomic swap/merge lokal, rollback *_prev, ghost records, dan anti-lock.",
+    order: 80,
+    multiple: false
+  },
   // Consumption
   "consumption/access": {
     title: "Jalur Akses Utama ke Serving",
@@ -611,6 +642,12 @@ var GROUP_META = {
     description: "Semantic layer, embedded analytics, atau scheduled file export.",
     order: 40,
     multiple: true
+  },
+  "consumption/testing": {
+    title: "Level Testing Consumption (Pre-Deploy Dev & CI)",
+    description: "Kedalaman uji kontrak view/OpenAPI, uji negatif hak akses/RLS, dan EXPLAIN ANALYZE jalur panas.",
+    order: 50,
+    multiple: false
   },
   // Orchestration
   "orchestration/execution": {
@@ -643,16 +680,41 @@ var GROUP_META = {
     order: 50,
     multiple: false
   },
-  "orchestration/sla": {
-    title: "Kebijakan SLA & Alerting",
-    description: "Alert gagal dasar atau SLA/freshness miss bertingkat anti-spam.",
-    order: 60,
-    multiple: false
-  },
   "orchestration/runtime": {
     title: "Topologi Runtime Orchestrator",
     description: "Single-node VPS, multi-worker queue, atau Kubernetes/Managed Cloud.",
+    order: 60,
+    multiple: false
+  },
+  "orchestration/testing": {
+    title: "Level Testing Orchestration (Pre-Deploy Dev & CI)",
+    description: "Kedalaman DAG integrity test, verifikasi kebijakan pool/timeout, uji circuit breaker, dan dry-run backfill.",
     order: 70,
+    multiple: false
+  },
+  // Observability
+  "observability/telemetry": {
+    title: "Stack Telemetry, Logging & Tracing",
+    description: "Structured JSON logs, error tracking ber-PII scrub, atau Prometheus/Grafana/OpenTelemetry end-to-end.",
+    order: 10,
+    multiple: false
+  },
+  "observability/audit-ledger": {
+    title: "Tabel Audit & Metadata Ledger",
+    description: "Pencatatan ringkasan eksekusi, hasil DQ, dan status sync ke tabel terstruktur yang mudah di-query.",
+    order: 20,
+    multiple: false
+  },
+  "observability/data-signals": {
+    title: "Sinyal Data & Infra Observability",
+    description: "Sinyal deteksi silent data failure: SLA freshness, volume/schema drift, rekonsiliasi, & performa Serving/cost.",
+    order: 30,
+    multiple: true
+  },
+  "observability/alerting": {
+    title: "Kebijakan SLA, Alerting & Runbook",
+    description: "Notifikasi gagal dasar atau SLA/freshness miss bertingkat anti-spam dengan tautan runbook.",
+    order: 40,
     multiple: false
   },
   // Bridges
@@ -718,16 +780,10 @@ var GROUP_META = {
     order: 20,
     multiple: false
   },
-  "ops/observability": {
-    title: "Observability & Monitoring Pipeline",
-    description: "Structured logs + webhook atau stack metrik Prometheus/Grafana.",
-    order: 30,
-    multiple: false
-  },
   "ops/cost": {
     title: "Disiplin Biaya & Storage Lifecycle",
     description: "Guard resource/disk VPS atau FinOps biaya query/storage cloud.",
-    order: 40,
+    order: 30,
     multiple: false
   }
 };
@@ -1978,7 +2034,7 @@ function generateWebFormHtml(catalog) {
 
       <section class="panel" id="sec-project" aria-labelledby="h-project">
         <h2 id="h-project">2. Folder Output & Domain Aktif</h2>
-        <p class="panel-sub">5 domain data inti memiliki pasangan file SPEC dan GUIDE; domain Git dan Ops hanya menghasilkan file GUIDE aturan.</p>
+        <p class="panel-sub">6 domain data &amp; observability memiliki pasangan file SPEC dan GUIDE; domain Git dan Ops hanya menghasilkan file GUIDE aturan.</p>
         <div class="controls-row">
           <div class="field">
             <label for="outDirInput">Folder output GUIDE</label>
@@ -2747,6 +2803,7 @@ var DOMAIN_TITLES = {
   serving: "Panduan Serving Layer (SERVING_GUIDE)",
   consumption: "Panduan Consumption App & BI (CONSUMPTION_GUIDE)",
   orchestration: "Panduan Orchestration (ORCHESTRATION_GUIDE)",
+  observability: "Panduan Observability & Monitoring (OBSERVABILITY_GUIDE)",
   git: "Panduan Git & CI/CD Data Engineering (GIT_GUIDE)",
   ops: "Panduan Infrastruktur & Operasional Data (OPS_GUIDE)"
 };
@@ -3632,7 +3689,7 @@ function generateSpecChecklist(catalog) {
     ...SPEC_DOMAINS.map(
       (d) => `   - \`${d}\`: \`docs/spec/${getSpecFilename(d)}\` <-> \`docs/guide/${getGuideFilename(d)}\``
     ),
-    "   - **`git` dan `ops` TIDAK memiliki file `GIT_SPEC.md` atau `OPS_SPEC.md`:** cukup pilih opsinya pada Bagian 7 & 8 lalu centang di `PLAYBOOK_FORM.md`.",
+    "   - **`git` dan `ops` TIDAK memiliki file `GIT_SPEC.md` atau `OPS_SPEC.md`:** cukup pilih opsinya pada Bagian 8 & 9 lalu centang di `PLAYBOOK_FORM.md`.",
     "4. **Hormati kompatibilitas antar-opsi:** perhatikan keterangan *(Syarat: ...)* dan *(Otomatis tambah: ...)* agar kombinasi stack valid.",
     "5. **Jembatan ke Tahap 2 (Kompilasi Aturan `data-playbook`):** setelah seluruh keputusan kritis berstatus `[Putusan]`, petakan ID modul terpilih ke `PLAYBOOK_FORM.md`, pratinjau dengan `--dry-run`, lalu kompilasi `docs/guide/*_GUIDE.md`.",
     "",
@@ -3645,7 +3702,7 @@ function generateSpecChecklist(catalog) {
     "- [ ] **Ruang Lingkup MVP vs Fase Lanjut:** sumber, mart, dan dashboard/API mana yang wajib masuk rilis pertama, dan mana yang eksplisit ditunda?",
     "- [ ] **Daftar KPI & Rumus Bisnis Eksplisit:** tuliskan definisi matematis metrik kunci (perlakuan refund, cancel, diskon, pajak, mata uang, zona waktu bisnis).",
     "- [ ] **Garis Merah Bisnis (Red Lines):** batas toleransi selisih rekonsiliasi keuangan, isolasi multi-tenant, dan kepatuhan privasi/UU PDP.",
-    "- [ ] **Domain Panduan Aktif:** tentukan domain yang dipakai proyek ini (mendukung proyek parsial 1-7 domain):",
+    "- [ ] **Domain Panduan Aktif:** tentukan domain yang dipakai proyek ini (mendukung proyek parsial 1-8 domain):",
     ...DOMAINS.map((d) => {
       const meta = DOMAIN_META[d];
       const specNote = meta.specFile ? `pasangan \`docs/spec/${meta.specFile}\`` : "tanpa file SPEC";
@@ -3728,17 +3785,32 @@ function generateSpecChecklist(catalog) {
     "",
     "### A. Spesifikasi Proyek Konkret (Tulis ke `ORCHESTRATION_SPEC.md`)",
     "- [ ] **Inventaris DAG / Asset Group & Jadwal:** daftar pipeline konkret, jadwal cron/event trigger, upstream dependency, dan alokasi concurrency pool per sumber.",
-    "- [ ] **Target SLA Jam Tayang & Rute Alerting:** batas jam selesai tiap pipeline kritis (mis. sebelum 07:00 WIB) serta kanal notifikasi Critical vs Warning.",
     "- [ ] **Skenario Backfill Proyek:** rentang tanggal backfill yang paling sering dibutuhkan, batas paralelisme aman, dan estimasi dampaknya ke sumber/DWH.",
+    "- [ ] *(Catatan: matriks SLA, ambang anomali, dan kanal alerting didefinisikan satu pintu di `OBSERVABILITY_SPEC.md`.)*",
     "",
     "### B. Keputusan Arsitektur & Stack `data-playbook` (Catat Pilihan + Alasan di SPEC)",
     ...renderCatalogGroupsForDomain(catalog, "orchestration"),
     "",
     "---",
     "",
-    "## 6. Keputusan Lintas-Domain (`BRIDGES` -> Catat di `docs/spec/PROJECT_SPEC.md`)",
+    "## 6. Domain `OBSERVABILITY & MONITORING` (`docs/spec/OBSERVABILITY_SPEC.md`)",
     "",
-    "*Aktifkan saat proyek memakai minimal 2 domain data inti. Setiap pilihan otomatis menyinkronkan aturan di seluruh guide terdampak.*",
+    "*Lewati bagian ini jika domain `observability` tidak aktif.*",
+    "",
+    "### A. Spesifikasi Proyek Konkret (Tulis ke `OBSERVABILITY_SPEC.md`)",
+    "- [ ] **Matriks Tier Kekritisan & Target SLA:** pipeline/mart/endpoint mana yang masuk Tier-1 Critical vs Tier-2 Warning beserta target jam tayang atau latency maksimumnya.",
+    "- [ ] **Ambang Batas Anomali (Thresholds):** batas penurunan volume baris per tabel, batas null rate, toleransi selisih rekonsiliasi, lag CDC/WAL, p95 latency Serving, dan batas biaya/disk.",
+    "- [ ] **Lokasi & Retensi Tabel Audit Ledger:** tempat penyimpanan dan masa retensi `pipeline_runs`, `dq_results`, serta `serving_sync_status` (jika aktif).",
+    "- [ ] **Inventaris Kanal Alerting, Eskalasi & Runbook:** kanal Critical vs Warning, PIC tiap domain, serta langkah tindak lanjut singkat untuk insiden paling umum.",
+    "",
+    "### B. Keputusan Arsitektur & Stack `data-playbook` (Catat Pilihan + Alasan di SPEC)",
+    ...renderCatalogGroupsForDomain(catalog, "observability"),
+    "",
+    "---",
+    "",
+    "## 7. Keputusan Lintas-Domain (`BRIDGES` -> Catat di `docs/spec/PROJECT_SPEC.md`)",
+    "",
+    "*Aktifkan saat proyek memakai minimal 2 domain data inti. Setiap pilihan otomatis menyinkronkan aturan di seluruh guide terdampak. (Catatan: `bridges/quality` fokus pada runtime data quality di produksi; pre-deploy testing diatur per domain masing-masing.)*",
     "",
     "### A. Detail Spesifikasi Lintas-Domain (Tulis ke `PROJECT_SPEC.md`)",
     "- [ ] **Daftar Field PII Nyata:** tabel/sumber dan kolom sensitif apa saja yang ada di proyek ini, serta perlakuan spesifiknya (drop / salted hash / mask).",
@@ -3749,7 +3821,7 @@ function generateSpecChecklist(catalog) {
     "",
     "---",
     "",
-    "## 7. Pilihan Konfigurasi `GIT & CI/CD` *(Tanpa File `GIT_SPEC.md`)*",
+    "## 8. Pilihan Konfigurasi `GIT & CI/CD` *(Tanpa File `GIT_SPEC.md`)*",
     "",
     "*Domain `git` murni berisi aturan kerja (`GIT_GUIDE.md`). Cukup pilih konfigurasi di bawah untuk dipetakan ke `PLAYBOOK_FORM.md`.*",
     "",
@@ -3757,7 +3829,7 @@ function generateSpecChecklist(catalog) {
     "",
     "---",
     "",
-    "## 8. Pilihan Konfigurasi `INFRA & OPS` *(Tanpa File `OPS_SPEC.md`)*",
+    "## 9. Pilihan Konfigurasi `INFRA & OPS` *(Tanpa File `OPS_SPEC.md`)*",
     "",
     "*Domain `ops` murni berisi aturan operasional (`OPS_GUIDE.md`). Cukup pilih konfigurasi di bawah untuk dipetakan ke `PLAYBOOK_FORM.md`.*",
     "",
@@ -3765,7 +3837,7 @@ function generateSpecChecklist(catalog) {
     "",
     "---",
     "",
-    "## 9. Jembatan ke Tahap 2 (Kompilasi Aturan `data-playbook`)",
+    "## 10. Jembatan ke Tahap 2 (Kompilasi Aturan `data-playbook`)",
     "",
     "Setelah seluruh keputusan kritis di `docs/spec/*.md` berstatus **`[Putusan]`**:",
     "",
@@ -4499,7 +4571,7 @@ function createProgram(io = defaultIO) {
   });
   program.command("init").description("Initialize guides, .guides.json, and paired AGENTS.md in the current project").option("-c, --config <path>", "Initialize from PLAYBOOK_FORM.md or playbook.form.yaml").option("-p, --preset <id>", "Use a predefined preset").option(
     "-d, --domains <csv>",
-    "Comma-separated active domains (ingestion,warehouse,serving,consumption,orchestration,git,ops)"
+    "Comma-separated active domains (ingestion,warehouse,serving,consumption,orchestration,observability,git,ops)"
   ).option("-m, --modules <csv>", "Comma-separated module IDs to select").option("-o, --out <dir>", "Output directory for generated guides (default: docs/guide)").option("--spec-dir <dir>", "Directory of paired project SPEC docs (default: docs/spec)").option("-y, --yes", "Run non-interactively without prompts").option("--dry-run", "Validate and preview output without writing files").option("--force-agents", "Overwrite existing AGENTS.md").option("--catalog <dir>", "Override catalog root directory").action(async (opts) => {
     const code = await runInit({
       config: opts.config,
