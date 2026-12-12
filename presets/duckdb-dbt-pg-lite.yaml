@@ -1,0 +1,63 @@
+id: duckdb-dbt-pg-lite
+title: DuckDB + dbt + Postgres Serving Lite (1 VPS)
+description: Stack modern hemat resource di 1 VPS untuk solo/tim kecil dengan dlt modular multi-cadence, DuckDB + dbt OBT, PostgreSQL Serving via DuckDB ATTACH, Direct DB View, dan Kestra
+domains:
+  - ingestion
+  - warehouse
+  - serving
+  - consumption
+  - orchestration
+  - git
+  - ops
+modules:
+  - ingestion/engine/dlt
+  - ingestion/engine/python-custom
+  - ingestion/topology/modular-monolith
+  - ingestion/cadence/multi-cadence
+  - ingestion/sources/oltp-db
+  - ingestion/sources/rest-graphql-api
+  - ingestion/sources/file-object-storage
+  - ingestion/pattern/full-refresh
+  - ingestion/pattern/incremental-batch
+  - ingestion/pattern/sliding-window-resync
+  - ingestion/landing/object-storage-landing
+  - ingestion/schema-drift/auto-evolve
+  - ingestion/bad-records/quarantine-dlq
+  - warehouse/paradigm/elt
+  - warehouse/layering/staging-int-mart
+  - warehouse/modeling/obt-wide
+  - warehouse/topology/single-warehouse
+  - warehouse/engine/duckdb
+  - warehouse/transform/dbt
+  - warehouse/tenancy/single-tenant
+  - warehouse/scd/scd-type-1
+  - serving/topology/dedicated-serving-db
+  - serving/cadence/uniform-push
+  - serving/ddl/loader-managed
+  - serving/retention/full-history
+  - serving/store/postgres-serving
+  - serving/pusher/engine-native-bridge
+  - serving/sync/atomic-full-swap
+  - consumption/access/direct-db-view
+  - consumption/isolation/per-consumer-role
+  - consumption/targets/bi-self-hosted
+  - consumption/targets/web-mobile-app
+  - orchestration/execution/in-process-worker
+  - orchestration/model/task-based-dag
+  - orchestration/engine/kestra
+  - orchestration/trigger/scheduled-cron
+  - orchestration/parallelism/sequential-simple
+  - orchestration/sla/basic-failure-alert
+  - orchestration/runtime/single-node-vps
+  - bridges/quality/dq-light
+  - bridges/pii/pii-mask-at-transform
+  - bridges/contract/contract-pragmatic
+  - bridges/lineage/lineage-light
+  - git/branching/trunk-main
+  - git/team/solo
+  - git/versioning/unified
+  - git/data-ci/ci-static-unit
+  - ops/hosting/vps-docker-compose
+  - ops/secrets/env-vps
+  - ops/observability/logs-and-webhook
+  - ops/cost/cost-vps-resource

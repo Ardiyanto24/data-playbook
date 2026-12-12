@@ -1,0 +1,5 @@
+cli/dist/index.js text eol=lf
+SPEC_CHECKLIST.md text eol=lf
+PLAYBOOK_FORM.md text eol=lf
+playbook.form.yaml text eol=lf
+docs/index.html text eol=lf

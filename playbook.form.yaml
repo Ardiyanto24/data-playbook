@@ -1,0 +1,225 @@
+# data-playbook-form:yaml | catalog v1.0.0
+# Dihasilkan otomatis dari katalog data-playbook (144 modul, 4 preset).
+# Cara pakai:
+#   1. Hapus tanda komentar (#) pada modul yang ingin dipakai (atau isi field preset).
+#   2. Preview: pnpm dlx github:Ardiyanto24/data-playbook init --config playbook.form.yaml --dry-run
+#   3. Compile: pnpm dlx github:Ardiyanto24/data-playbook init --config playbook.form.yaml
+
+out_dir: docs/guide
+spec_dir: docs/spec
+
+# Opsional: isi salah satu preset di bawah jika tidak memilih modules manual:
+#   - bigquery-airflow-cloud: Stack Cloud Managed skala tim multi-role dengan Airbyte/dlt/CDC, BigQuery + dbt multi-tenant SCD2, Multi-Store Serving (Postgres + Direct BigQuery), Data API OpenAPI + Semantic Layer + RLS, Apache Airflow K8s, serta Strict DQ/PII/FinOps
+#   - duckdb-dbt-pg-lite: Stack modern hemat resource di 1 VPS untuk solo/tim kecil dengan dlt modular multi-cadence, DuckDB + dbt OBT, PostgreSQL Serving via DuckDB ATTACH, Direct DB View, dan Kestra
+#   - pg-all-in-one-mvp: Stack pragmatis 1 engine PostgreSQL untuk DWH dan schema serving pada 1 VPS dengan Python/SQL COPY single-app, dbt 2-layer Kimball, Direct DB View, dan Lightweight Scheduler
+#   - vps-clickhouse-pg-serving: Stack self-hosted VPS multi-cadence dengan dlt/Python isolated extractors, ClickHouse DWH + dbt Medallion/Kimball+OBT, PostgreSQL Serving (multi-cadence push, rolling hot window), Data API OpenAPI + BI internal, dan Dagster asset-based
+preset: null
+
+domains:
+  - ingestion # INGESTION_GUIDE.md
+  - warehouse # WAREHOUSE_GUIDE.md
+  - serving # SERVING_GUIDE.md
+  - consumption # CONSUMPTION_GUIDE.md
+  - orchestration # ORCHESTRATION_GUIDE.md
+  - git # GIT_GUIDE.md
+  - ops # OPS_GUIDE.md
+
+modules:
+
+  # === Ingestion ===
+  # Tool / Engine Ingestion (multi-select)
+  # - ingestion/engine/python-custom # Python Custom Extractor
+  # - ingestion/engine/dlt # dlt (data load tool)
+  # - ingestion/engine/sql-native-load # SQL / CLI Native Load
+  # - ingestion/engine/airbyte # Airbyte
+  # - ingestion/engine/cdc-engine # CDC Engine (WAL / Binlog)
+  # - ingestion/engine/pyspark # PySpark / Apache Spark
+  # Arsitektur / Topologi Ingestion (pilih 1)
+  # - ingestion/topology/single-app # Single App / Monolith Runner
+  # - ingestion/topology/modular-monolith # Modular Monolith (Plugin App)
+  # - ingestion/topology/isolated-extractors # Isolated Per-Source / Per-Group Extractors
+  # Model Jadwal Penarikan (Cadence) (pilih 1)
+  # - ingestion/cadence/uniform-cadence # Uniform Cadence (Jadwal Seragam)
+  # - ingestion/cadence/multi-cadence # Multi-Cadence (Jadwal per Modul / Endpoint Group) [syarat: ingest:per-resource-dispatch]
+  # Jenis Sumber Data (multi-select)
+  # - ingestion/sources/oltp-db # Database OLTP (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB)
+  # - ingestion/sources/rest-graphql-api # REST / GraphQL API
+  # - ingestion/sources/file-object-storage # File & Object Storage (CSV, Excel, JSON/NDJSON, Parquet)
+  # - ingestion/sources/event-stream # Event & Message Stream (Kafka, Redpanda, RabbitMQ, Pub/Sub)
+  # - ingestion/sources/spreadsheet-saas # Spreadsheet & SaaS (Google Sheets, Airtable, ERP/CRM)
+  # Pola Penarikan Data (multi-select)
+  # - ingestion/pattern/full-refresh # Full Refresh / Snapshot
+  # - ingestion/pattern/incremental-batch # Incremental Batch (Watermark / Cursor / Partition)
+  # - ingestion/pattern/sliding-window-resync # Sliding-Window / Delayed Re-sync (H-N Hari)
+  # - ingestion/pattern/cdc # CDC (Change Data Capture) [syarat: ingest:cdc-capable]
+  # - ingestion/pattern/streaming-webhook # Streaming / Webhook + Batch Reconciliation
+  # Zona Pendaratan (Landing Zone) (pilih 1)
+  # - ingestion/landing/direct-dwh-raw # Direct DWH Raw Schema
+  # - ingestion/landing/object-storage-landing # Object Storage Landing Zone (S3 / GCS / MinIO)
+  # Kebijakan Perubahan Skema (Schema Drift) (pilih 1)
+  # - ingestion/schema-drift/strict-fail-fast # Strict Fail-Fast Schema Policy
+  # - ingestion/schema-drift/auto-evolve # Auto-Evolve Schema Policy
+  # - ingestion/schema-drift/raw-json-envelope # Raw JSON Envelope (Schema-on-Read)
+  # Penanganan Data Rusak (Bad Records) (pilih 1)
+  # - ingestion/bad-records/fail-all # Fail-All (Zero Partial Corrupt Data)
+  # - ingestion/bad-records/quarantine-dlq # Quarantine / Dead-Letter Queue (DLQ)
+
+  # === Warehouse & Transform ===
+  # Paradigma Alur Transformasi (pilih 1)
+  # - warehouse/paradigm/elt # ELT (Extract-Load-Transform Push-Down) [syarat: transform:sql-pushdown]
+  # - warehouse/paradigm/etl # ETL (External Compute Transform) [syarat: transform:external-compute]
+  # - warehouse/paradigm/etlt-hybrid # EtLT Hybrid (Pre-Processing Ringan + ELT Push-Down)
+  # Arsitektur Layering Data (pilih 1)
+  # - warehouse/layering/medallion # Medallion Architecture (Bronze -> Silver -> Gold)
+  # - warehouse/layering/staging-int-mart # Staging -> Intermediate -> Mart
+  # - warehouse/layering/two-layer-lite # Two-Layer Lite (Raw -> Mart)
+  # Paradigma Data Modeling (pilih 1)
+  # - warehouse/modeling/kimball-dimensional # Kimball Dimensional Modeling (Star Schema)
+  # - warehouse/modeling/obt-wide # One Big Table (OBT / Wide Denormalized)
+  # - warehouse/modeling/kimball-plus-obt # Hybrid Kimball Core + OBT Marts
+  # - warehouse/modeling/data-vault # Data Vault 2.0 (Hub, Link, Satellite -> Information Mart)
+  # Topologi Proyek DWH (pilih 1)
+  # - warehouse/topology/single-warehouse # Single Warehouse (Monolithic by Layer)
+  # - warehouse/topology/domain-modular # Domain-Modular Warehouse
+  # Engine Storage DWH / Lakehouse (pilih 1)
+  # - warehouse/engine/postgres-dwh # PostgreSQL (Self-Hosted DWH)
+  # - warehouse/engine/duckdb # DuckDB (Embedded / Self-Hosted / MotherDuck)
+  # - warehouse/engine/clickhouse # ClickHouse (Self-Hosted VPS / Cloud)
+  # - warehouse/engine/bigquery # Google BigQuery (Cloud Serverless)
+  # - warehouse/engine/snowflake # Snowflake (Cloud Data Platform)
+  # - warehouse/engine/open-lakehouse # Open Lakehouse (Apache Iceberg / Delta Lake)
+  # Tool / Engine Transformasi (multi-select)
+  # - warehouse/transform/dbt # dbt (Core / Cloud)
+  # - warehouse/transform/sqlmesh # SQLMesh
+  # - warehouse/transform/pure-sql # Pure SQL Scripts / Migration-Managed SQL
+  # - warehouse/transform/python-dataframe # Python DataFrame (Polars / DuckDB-Python / Pandas)
+  # - warehouse/transform/pyspark # PySpark / Spark SQL
+  # Model Tenancy DWH (pilih 1)
+  # - warehouse/tenancy/single-tenant # Single-Tenant Warehouse
+  # - warehouse/tenancy/multi-tenant # Multi-Tenant Warehouse
+  # Pola Historis Dimensi (SCD) (pilih 1)
+  # - warehouse/scd/scd-type-1 # SCD Type 1 (Overwrite Current State)
+  # - warehouse/scd/scd-type-2 # SCD Type 2 (Full Change History)
+
+  # === Serving Layer ===
+  # Topologi Serving Layer (pilih 1)
+  # - serving/topology/dedicated-serving-db # Dedicated Serving Database
+  # - serving/topology/same-engine-serving-schema # Same-Engine Serving Schema
+  # - serving/topology/multi-store-serving # Multi-Store (Polyglot) Serving
+  # Model Jadwal Push Serving (pilih 1)
+  # - serving/cadence/uniform-push # Uniform Push Cadence
+  # - serving/cadence/multi-cadence-push # Multi-Cadence Push per Consistency Group
+  # Pengelolaan DDL & Skema Serving (pilih 1)
+  # - serving/ddl/migration-managed # Migration-Managed Serving DDL
+  # - serving/ddl/loader-managed # Loader-Managed Serving DDL
+  # Kebijakan Retensi Serving (pilih 1)
+  # - serving/retention/full-history # Full-History Serving Retention
+  # - serving/retention/rolling-hot-window # Rolling Hot-Window Retention
+  # Target Serving Store (multi-select)
+  # - serving/store/postgres-serving # PostgreSQL Serving Store
+  # - serving/store/clickhouse-serving # ClickHouse Serving Store
+  # - serving/store/redis-valkey # Redis / Valkey Serving Store
+  # - serving/store/direct-dwh-serving # Direct DWH Serving
+  # - serving/store/file-object-export # File / Object Storage Export Serving
+  # Tool / Engine Push (DWH -> Serving) (multi-select)
+  # - serving/pusher/python-custom-loader # Python Custom Serving Loader
+  # - serving/pusher/sling-bulk-cli # Sling / Bulk CLI Pusher
+  # - serving/pusher/engine-native-bridge # Engine-Native Bridge / Export-Import
+  # - serving/pusher/reverse-etl-tool # Reverse ETL Tool (Census / Hightouch / Airbyte)
+  # Strategi Push / Sinkronisasi (multi-select)
+  # - serving/sync/atomic-full-swap # Atomic Full Swap (Blue-Green)
+  # - serving/sync/incremental-upsert # Incremental Upsert / Merge
+  # - serving/sync/partition-replace # Partition Replace / Sliding-Window Swap
+  # - serving/sync/reverse-etl-push # Reverse ETL / Operational API Push
+
+  # === Consumption (App & BI) ===
+  # Jalur Akses Utama ke Serving (multi-select)
+  # - consumption/access/direct-db-view # Direct Read-Only DB View Access
+  # - consumption/access/data-api-openapi # Backend Data API (OpenAPI Contract-First)
+  # Model Isolasi Akses Konsumen (pilih 1)
+  # - consumption/isolation/per-consumer-role # Isolasi Akses Per-Consumer Role
+  # - consumption/isolation/tenant-rls-isolated # Isolasi Akses Multi-Tenant (RLS & Signed Context)
+  # Target Konsumen (App & BI) (multi-select)
+  # - consumption/targets/bi-self-hosted # BI Tools Self-Hosted (Metabase / Superset / Grafana)
+  # - consumption/targets/bi-cloud-enterprise # BI Tools Cloud / Enterprise (Looker Studio / Power BI / Tableau)
+  # - consumption/targets/web-mobile-app # Web & Mobile Application Consumer
+  # - consumption/targets/adhoc-analyst # Ad-Hoc Analyst & Data Science Consumer
+  # Pelengkap Consumption (Opsional) (multi-select)
+  # - consumption/addons/semantic-metric-layer # Semantic & Metric Layer
+  # - consumption/addons/embedded-analytics # Embedded Analytics (Dashboard & Chart Tertanam)
+  # - consumption/addons/file-feed-export # Scheduled & On-Demand File Feed Export
+
+  # === Orchestration ===
+  # Model Eksekusi Orchestrator (pilih 1)
+  # - orchestration/execution/in-process-worker # In-Process Worker Execution
+  # - orchestration/execution/thin-orchestrator-containers # Thin Orchestrator + Isolated Containers
+  # - orchestration/execution/hybrid-pushdown # Hybrid Push-Down Execution
+  # Paradigma Desain Pipeline (pilih 1)
+  # - orchestration/model/task-based-dag # Task-Based DAG Model
+  # - orchestration/model/asset-based # Asset-Based Orchestration Model
+  # Engine Orchestrator (pilih 1)
+  # - orchestration/engine/airflow # Apache Airflow
+  # - orchestration/engine/dagster # Dagster
+  # - orchestration/engine/prefect # Prefect
+  # - orchestration/engine/kestra # Kestra
+  # - orchestration/engine/lightweight-scheduler # Lightweight Scheduler (Cron / Systemd / Ofelia / GitHub Actions)
+  # Strategi Trigger & Sensor (multi-select)
+  # - orchestration/trigger/scheduled-cron # Scheduled Cron Trigger
+  # - orchestration/trigger/sensor-event-driven # Sensor & Event-Driven Trigger
+  # - orchestration/trigger/asset-freshness-driven # Asset & Freshness-Driven Trigger [syarat: orchestration/model/asset-based]
+  # Pola Parallelism & Backfill (pilih 1)
+  # - orchestration/parallelism/sequential-simple # Sequential & Simple Batch Execution
+  # - orchestration/parallelism/dynamic-fanout-partitioned # Dynamic Fan-Out & Partitioned Backfill
+  # Kebijakan SLA & Alerting (pilih 1)
+  # - orchestration/sla/basic-failure-alert # Basic Failure Alerting
+  # - orchestration/sla/sla-freshness-tiered # Tiered SLA & Freshness Alerting
+  # Topologi Runtime Orchestrator (pilih 1)
+  # - orchestration/runtime/single-node-vps # Single-Node VPS Runtime
+  # - orchestration/runtime/multi-worker-queue # Multi-Worker Queue Runtime
+  # - orchestration/runtime/kubernetes-or-managed # Kubernetes / Managed Cloud Runtime
+
+  # === Bridges Lintas-Domain ===
+  # Disiplin Data Quality & Testing (pilih 1)
+  # - bridges/quality/dq-light # Data Quality Light (MVP)
+  # - bridges/quality/dq-standard # Data Quality Standard (Produksi)
+  # - bridges/quality/dq-strict # Data Quality Strict (Finansial & Enterprise)
+  # Governance, PII & Data Privacy (pilih 1)
+  # - bridges/pii/pii-none # PII Policy: None (Non-PII Data)
+  # - bridges/pii/pii-mask-at-transform # PII Policy: Mask / Hash at Transform
+  # - bridges/pii/pii-strip-at-ingestion # PII Policy: Strip / Hash at Ingestion (Strict Privacy)
+  # Data Contract & Schema Evolution (pilih 1)
+  # - bridges/contract/contract-pragmatic # Data Contract: Pragmatic (Downstream-Focused)
+  # - bridges/contract/contract-enforced # Data Contract: Enforced End-to-End (CI-Gated)
+  # Data Lineage & Catalog (pilih 1)
+  # - bridges/lineage/lineage-light # Data Lineage: Light (Tool-Native Docs)
+  # - bridges/lineage/lineage-central-catalog # Data Lineage: Central Catalog (OpenLineage / OpenMetadata / DataHub)
+
+  # === Git & CI/CD ===
+  # Strategi Branching (pilih 1)
+  # - git/branching/main-staging # Branching Strategy: Main + Staging
+  # - git/branching/trunk-main # Branching Strategy: Trunk-Based (Main + Short Feature Branches)
+  # Skala Tim & Alur PR (pilih 1)
+  # - git/team/solo # Skala Tim: Solo / Lean Self-Review
+  # - git/team/multi-role # Skala Tim: Multi-Role & CODEOWNERS
+  # Strategi Tag Versioning (pilih 1)
+  # - git/versioning/unified # Strategi Versioning: Unified Monorepo SemVer
+  # - git/versioning/scoped # Strategi Versioning: Scoped Per-Unit / Micro-App
+  # Strategi Data CI di Pull Request (pilih 1)
+  # - git/data-ci/ci-static-unit # Data CI Mode: Static Analysis & Local Unit Tests
+  # - git/data-ci/ci-ephemeral-slim # Data CI Mode: Ephemeral Schema & Slim CI
+
+  # === Infra & Ops ===
+  # Topologi Infrastruktur & Hosting (pilih 1)
+  # - ops/hosting/vps-docker-compose # Infra Hosting: VPS + Docker Compose
+  # - ops/hosting/cloud-managed-hybrid # Infra Hosting: Cloud Managed / Hybrid
+  # - ops/hosting/kubernetes-cluster # Infra Hosting: Kubernetes Cluster
+  # Manajemen Secret (pilih 1)
+  # - ops/secrets/env-vps # Manajemen Secret: .env Terkunci & GitHub Secrets (VPS)
+  # - ops/secrets/cloud-secret-manager # Manajemen Secret: Cloud Secret Manager
+  # - ops/secrets/vault-infisical # Manajemen Secret: Vault / Infisical / Doppler
+  # Observability & Monitoring Pipeline (pilih 1)
+  # - ops/observability/logs-and-webhook # Observability: Structured JSON Logs & Alert Webhook
+  # - ops/observability/metrics-and-tracing # Observability: Metrics, Dashboards & Tracing (Prometheus / Grafana / Loki / Sentry)
+  # Disiplin Biaya & Storage Lifecycle (pilih 1)
+  # - ops/cost/cost-vps-resource # Guardrail Biaya & Resource: VPS Resource & Storage Lifecycle
+  # - ops/cost/cost-cloud-finops # Guardrail Biaya & Storage Lifecycle: Cloud FinOps

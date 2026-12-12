@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>data-playbook v1.0.0 | Konfigurator Standar Data Engineering</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-muted: #eeece6;
+      --border: #d8d4ca;
+      --border-strong: #b9b3a5;
+      --text: #1b2024;
+      --text-muted: #525b63;
+      --accent: #0f6b5b;
+      --accent-hover: #0b5649;
+      --accent-soft: #e6f4f1;
+      --accent-contrast: #ffffff;
+      --warn-bg: #fef5e7;
+      --warn-border: #d97706;
+      --warn-text: #854d0e;
+      --err-bg: #fef2f2;
+      --err-border: #dc2626;
+      --err-text: #991b1b;
+      --focus: #0f6b5b;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #121518;
+      --surface: #1a1f24;
+      --surface-muted: #222830;
+      --border: #313944;
+      --border-strong: #475261;
+      --text: #edf1f5;
+      --text-muted: #a6b0bc;
+      --accent: #2fb89f;
+      --accent-hover: #42cca8;
+      --accent-soft: #13312b;
+      --accent-contrast: #0b1815;
+      --warn-bg: #2c210e;
+      --warn-border: #f59e0b;
+      --warn-text: #fcd34d;
+      --err-bg: #311618;
+      --err-border: #f87171;
+      --err-text: #fecaca;
+      --focus: #2fb89f;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    button, a[href], select, input[type="checkbox"], input[type="radio"], label[for] {
+      cursor: pointer;
+    }
+
+    button:disabled, input:disabled {
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-muted);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+    }
+
+    .domain-nav {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+
+    .domain-nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 8px 20px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .nav-link:hover {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+
+    .workspace {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      line-height: 1.3;
+    }
+
+    .panel-sub {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 12px 14px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .preset-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .preset-id {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
+
+    .preset-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .field input[type="text"],
+    .field input[type="search"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: var(--font-sans);
+    }
+
+    .domain-checks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+
+    .domain-chip {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+    }
+
+    .domain-chip input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .domain-chip-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .group-block {
+      padding-top: 16px;
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .group-block:first-of-type {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: 0;
+    }
+
+    .group-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .group-header h3 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .mode-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .group-desc {
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    .option-item:hover:not(.is-disabled) {
+      border-color: var(--border-strong);
+    }
+
+    .option-item.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .option-item.is-disabled {
+      opacity: 0.58;
+      background: var(--surface-muted);
+    }
+
+    .option-item input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+    }
+
+    .option-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .option-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .option-id {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: 6px;
+      word-break: break-all;
+    }
+
+    .option-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .option-note {
+      font-size: 0.78rem;
+      color: var(--warn-text);
+      margin-top: 4px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 16px;
+    }
+
+    .status-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+
+    .status-box.is-valid {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .status-box.is-error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .status-box.is-empty {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .status-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .file-list {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .file-list li {
+      padding: 4px 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      word-break: break-all;
+    }
+
+    .cmd-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0 0 12px;
+    }
+
+    .stack-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feedback {
+      font-size: 0.82rem;
+      color: var(--accent);
+      min-height: 20px;
+      margin-top: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    footer a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>data-playbook Konfigurator</h1>
+        <p>Katalog v1.0.0 (144 modul, 136 opsi, 4 preset). Pisahkan SPEC proyek dan aturan teknis AI secara bersih.</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn" id="themeToggle" aria-pressed="false">Mode Gelap</button>
+        <button type="button" class="btn" id="resetBtn">Reset Pilihan</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="domain-nav" aria-label="Navigasi domain">
+    <div class="domain-nav-inner" id="domainNav"></div>
+  </nav>
+
+  <main class="workspace">
+    <div class="main-col">
+      <section class="panel" id="sec-presets" aria-labelledby="h-presets">
+        <h2 id="h-presets">1. Preset Awal (Opsional)</h2>
+        <p class="panel-sub">Pilih salah satu preset untuk mengisi cepat seluruh domain dan modul, lalu ubah sesuai kebutuhan proyek Anda.</p>
+        <div class="preset-grid" id="presetGrid"></div>
+      </section>
+
+      <section class="panel" id="sec-project" aria-labelledby="h-project">
+        <h2 id="h-project">2. Folder Output & Domain Aktif</h2>
+        <p class="panel-sub">5 domain data inti memiliki pasangan file SPEC dan GUIDE; domain Git dan Ops hanya menghasilkan file GUIDE aturan.</p>
+        <div class="controls-row">
+          <div class="field">
+            <label for="outDirInput">Folder output GUIDE</label>
+            <input type="text" id="outDirInput" value="docs/guide" />
+          </div>
+          <div class="field">
+            <label for="specDirInput">Folder pasangan SPEC</label>
+            <input type="text" id="specDirInput" value="docs/spec" />
+          </div>
+          <div class="field">
+            <label for="searchInput">Cari modul atau kata kunci</label>
+            <input type="search" id="searchInput" placeholder="contoh: clickhouse, dbt, openapi, dagster" />
+          </div>
+        </div>
+        <div class="domain-checks" id="domainChecks"></div>
+      </section>
+
+      <div id="sectionsContainer"></div>
+    </div>
+
+    <aside class="sidebar" aria-label="Ringkasan konfigurasi">
+      <section class="panel">
+        <h2>Ringkasan & Validasi</h2>
+        <div id="statusBox" class="status-box" role="status" aria-live="polite"></div>
+
+        <h3>File GUIDE yang Dihasilkan</h3>
+        <ul class="file-list" id="guideFilesList"></ul>
+
+        <h3>Pasangan File SPEC Proyek</h3>
+        <ul class="file-list" id="specFilesList"></ul>
+
+        <h3>Perintah CLI</h3>
+        <pre class="cmd-box" id="cliPreview"></pre>
+
+        <div class="stack-actions">
+          <button type="button" class="btn btn-primary" id="downloadMdBtn">Unduh PLAYBOOK_FORM.md</button>
+          <button type="button" class="btn" id="downloadYamlBtn">Unduh playbook.form.yaml</button>
+          <button type="button" class="btn" id="copyCliBtn">Salin Perintah CLI</button>
+        </div>
+        <div class="feedback" id="actionFeedback" role="status" aria-live="polite"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <span>data-playbook v1.0.0 (offline-ready standalone form)</span>
+    <a href="https://github.com/Ardiyanto24/data-playbook" target="_blank" rel="noopener noreferrer">Repositori GitHub data-playbook</a>
+  </footer>
+
+  <script id="catalog-data" type="application/json">{"version":"1.0.0","repoUrl":"https://github.com/Ardiyanto24/data-playbook","cliPrefix":"pnpm dlx github:Ardiyanto24/data-playbook","domains":["ingestion","warehouse","serving","consumption","orchestration","git","ops"],"specDomains":["ingestion","warehouse","serving","consumption","orchestration"],"domainGuideFiles":{"ingestion":"INGESTION_GUIDE.md","warehouse":"WAREHOUSE_GUIDE.md","serving":"SERVING_GUIDE.md","consumption":"CONSUMPTION_GUIDE.md","orchestration":"ORCHESTRATION_GUIDE.md","git":"GIT_GUIDE.md","ops":"OPS_GUIDE.md"},"domainSpecFiles":{"ingestion":"INGESTION_SPEC.md","warehouse":"WAREHOUSE_SPEC.md","serving":"SERVING_SPEC.md","consumption":"CONSUMPTION_SPEC.md","orchestration":"ORCHESTRATION_SPEC.md"},"domainMeta":{"ingestion":{"id":"ingestion","label":"Ingestion","hint":"INGESTION_GUIDE.md","description":"Penarikan data dari sumber ke raw/landing: engine, topologi, cadence, sumber, pola tarik, schema drift, \u0026 bad records.","guideFile":"INGESTION_GUIDE.md","specFile":"INGESTION_SPEC.md"},"warehouse":{"id":"warehouse","label":"Warehouse \u0026 Transform","hint":"WAREHOUSE_GUIDE.md","description":"Arsitektur DWH (ETL/ELT, layering, modeling, topologi), storage engine, tool transformasi, tenancy, \u0026 SCD.","guideFile":"WAREHOUSE_GUIDE.md","specFile":"WAREHOUSE_SPEC.md"},"serving":{"id":"serving","label":"Serving Layer","hint":"SERVING_GUIDE.md","description":"Topologi serving store, push cadence, DDL, retensi hot-window, target store, pusher, \u0026 strategi sync zero-downtime.","guideFile":"SERVING_GUIDE.md","specFile":"SERVING_SPEC.md"},"consumption":{"id":"consumption","label":"Consumption (App \u0026 BI)","hint":"CONSUMPTION_GUIDE.md","description":"Jalur akses ke Serving (Direct DB View vs Data API OpenAPI), isolasi role/RLS, target konsumen BI/App, \u0026 add-ons.","guideFile":"CONSUMPTION_GUIDE.md","specFile":"CONSUMPTION_SPEC.md"},"orchestration":{"id":"orchestration","label":"Orchestration","hint":"ORCHESTRATION_GUIDE.md","description":"Model eksekusi, DAG/Asset paradigm, engine orchestrator, trigger/sensor, parallelism/backfill, SLA/alert, \u0026 runtime.","guideFile":"ORCHESTRATION_GUIDE.md","specFile":"ORCHESTRATION_SPEC.md"},"bridge":{"id":"bridge","label":"Bridges Lintas-Domain","hint":"Sinkronisasi Ingestion \u003c-\u003e DWH \u003c-\u003e Serving \u003c-\u003e Consumption \u003c-\u003e Ops","description":"Aturan berpasangan lintas-pipeline: disiplin Data Quality, Governance \u0026 PII, Data Contract, serta Data Lineage.","guideFile":null,"specFile":null},"git":{"id":"git","label":"Git \u0026 CI/CD","hint":"GIT_GUIDE.md","description":"Branching, skala tim/CODEOWNERS, strategi versioning, \u0026 mode Data CI (tanpa file SPEC).","guideFile":"GIT_GUIDE.md","specFile":null},"ops":{"id":"ops","label":"Infra \u0026 Ops","hint":"OPS_GUIDE.md","description":"Topologi hosting VPS/Cloud/K8s, manajemen secret, observability, \u0026 guardrail biaya/storage (tanpa file SPEC).","guideFile":"OPS_GUIDE.md","specFile":null}},"capabilityLabels":{"ingest:python":"Engine Ingestion Python (Custom / dlt)","ingest:code":"Engine Ingestion Code-First","ingest:sql-cli":"Engine Ingestion SQL/CLI Native Load","ingest:platform":"Engine Ingestion Platform (Airbyte)","ingest:cdc-capable":"Engine Ingestion Berkemampuan CDC (CDC Engine / Airbyte)","ingest:spark":"Engine Ingestion PySpark","ingest:per-resource-dispatch":"Topologi Ingestion Modular atau Isolated Extractors","source:event-stream":"Sumber Event / Message Stream","landing:object-storage":"Object Storage Landing Zone (S3/GCS/MinIO)","transform:sql-pushdown":"Tool Transformasi SQL Push-Down (dbt / SQLMesh / Pure SQL / PySpark)","transform:external-compute":"Tool Transformasi External Compute (Python DataFrame / PySpark)","dwh:postgres":"Storage Engine PostgreSQL DWH","dwh:duckdb":"Storage Engine DuckDB","dwh:clickhouse":"Storage Engine ClickHouse","dwh:bigquery":"Storage Engine BigQuery","dwh:snowflake":"Storage Engine Snowflake","dwh:lakehouse":"Storage Engine Open Lakehouse (Iceberg/Delta)","dwh:sql":"Storage Engine DWH Berbasis SQL","dwh:vps":"Storage Engine Self-Hosted VPS","dwh:cloud":"Storage Engine Cloud Managed","tenancy:single":"Model Single-Tenant","tenancy:multi":"Model Multi-Tenant","serving:dedicated":"Serving Store Terpisah","serving:same-engine":"Serving Schema pada Engine DWH yang Sama","serving:multi-store":"Polyglot / Multi-Store Serving","serving-store:postgres":"Target PostgreSQL Serving","serving-store:clickhouse":"Target ClickHouse Serving","serving-store:redis":"Target Redis / Valkey","serving-store:direct-dwh":"Target Direct DWH Serving","serving-store:file-export":"Target File / Object Storage Export"},"presets":[{"id":"bigquery-airflow-cloud","title":"BigQuery + Apache Airflow Cloud Multi-Tenant (Enterprise)","description":"Stack Cloud Managed skala tim multi-role dengan Airbyte/dlt/CDC, BigQuery + dbt multi-tenant SCD2, Multi-Store Serving (Postgres + Direct BigQuery), Data API OpenAPI + Semantic Layer + RLS, Apache Airflow K8s, serta Strict DQ/PII/FinOps","domains":["ingestion","warehouse","serving","consumption","orchestration","git","ops"],"modules":["ingestion/engine/airbyte","ingestion/engine/dlt","ingestion/engine/cdc-engine","ingestion/topology/isolated-extractors","ingestion/cadence/multi-cadence","ingestion/sources/oltp-db","ingestion/sources/rest-graphql-api","ingestion/sources/event-stream","ingestion/pattern/incremental-batch","ingestion/pattern/sliding-window-resync","ingestion/pattern/cdc","ingestion/landing/object-storage-landing","ingestion/schema-drift/auto-evolve","ingestion/bad-records/quarantine-dlq","warehouse/paradigm/elt","warehouse/layering/staging-int-mart","warehouse/modeling/kimball-plus-obt","warehouse/topology/domain-modular","warehouse/engine/bigquery","warehouse/transform/dbt","warehouse/tenancy/multi-tenant","warehouse/scd/scd-type-2","serving/topology/multi-store-serving","serving/cadence/multi-cadence-push","serving/ddl/migration-managed","serving/retention/rolling-hot-window","serving/store/postgres-serving","serving/store/direct-dwh-serving","serving/pusher/sling-bulk-cli","serving/pusher/engine-native-bridge","serving/sync/atomic-full-swap","serving/sync/partition-replace","consumption/access/data-api-openapi","consumption/access/direct-db-view","consumption/isolation/tenant-rls-isolated","consumption/targets/bi-cloud-enterprise","consumption/targets/web-mobile-app","consumption/addons/semantic-metric-layer","orchestration/execution/thin-orchestrator-containers","orchestration/model/asset-based","orchestration/engine/airflow","orchestration/trigger/scheduled-cron","orchestration/trigger/sensor-event-driven","orchestration/trigger/asset-freshness-driven","orchestration/parallelism/dynamic-fanout-partitioned","orchestration/sla/sla-freshness-tiered","orchestration/runtime/kubernetes-or-managed","bridges/quality/dq-strict","bridges/pii/pii-strip-at-ingestion","bridges/contract/contract-enforced","bridges/lineage/lineage-central-catalog","git/branching/main-staging","git/team/multi-role","git/versioning/scoped","git/data-ci/ci-ephemeral-slim","ops/hosting/cloud-managed-hybrid","ops/secrets/cloud-secret-manager","ops/observability/metrics-and-tracing","ops/cost/cost-cloud-finops"]},{"id":"duckdb-dbt-pg-lite","title":"DuckDB + dbt + Postgres Serving Lite (1 VPS)","description":"Stack modern hemat resource di 1 VPS untuk solo/tim kecil dengan dlt modular multi-cadence, DuckDB + dbt OBT, PostgreSQL Serving via DuckDB ATTACH, Direct DB View, dan Kestra","domains":["ingestion","warehouse","serving","consumption","orchestration","git","ops"],"modules":["ingestion/engine/dlt","ingestion/engine/python-custom","ingestion/topology/modular-monolith","ingestion/cadence/multi-cadence","ingestion/sources/oltp-db","ingestion/sources/rest-graphql-api","ingestion/sources/file-object-storage","ingestion/pattern/full-refresh","ingestion/pattern/incremental-batch","ingestion/pattern/sliding-window-resync","ingestion/landing/object-storage-landing","ingestion/schema-drift/auto-evolve","ingestion/bad-records/quarantine-dlq","warehouse/paradigm/elt","warehouse/layering/staging-int-mart","warehouse/modeling/obt-wide","warehouse/topology/single-warehouse","warehouse/engine/duckdb","warehouse/transform/dbt","warehouse/tenancy/single-tenant","warehouse/scd/scd-type-1","serving/topology/dedicated-serving-db","serving/cadence/uniform-push","serving/ddl/loader-managed","serving/retention/full-history","serving/store/postgres-serving","serving/pusher/engine-native-bridge","serving/sync/atomic-full-swap","consumption/access/direct-db-view","consumption/isolation/per-consumer-role","consumption/targets/bi-self-hosted","consumption/targets/web-mobile-app","orchestration/execution/in-process-worker","orchestration/model/task-based-dag","orchestration/engine/kestra","orchestration/trigger/scheduled-cron","orchestration/parallelism/sequential-simple","orchestration/sla/basic-failure-alert","orchestration/runtime/single-node-vps","bridges/quality/dq-light","bridges/pii/pii-mask-at-transform","bridges/contract/contract-pragmatic","bridges/lineage/lineage-light","git/branching/trunk-main","git/team/solo","git/versioning/unified","git/data-ci/ci-static-unit","ops/hosting/vps-docker-compose","ops/secrets/env-vps","ops/observability/logs-and-webhook","ops/cost/cost-vps-resource"]},{"id":"pg-all-in-one-mvp","title":"All-Postgres MVP (1 Engine di VPS)","description":"Stack pragmatis 1 engine PostgreSQL untuk DWH dan schema serving pada 1 VPS dengan Python/SQL COPY single-app, dbt 2-layer Kimball, Direct DB View, dan Lightweight Scheduler","domains":["ingestion","warehouse","serving","consumption","orchestration","git","ops"],"modules":["ingestion/engine/python-custom","ingestion/engine/sql-native-load","ingestion/topology/single-app","ingestion/cadence/uniform-cadence","ingestion/sources/oltp-db","ingestion/sources/file-object-storage","ingestion/sources/spreadsheet-saas","ingestion/pattern/full-refresh","ingestion/pattern/incremental-batch","ingestion/landing/direct-dwh-raw","ingestion/schema-drift/strict-fail-fast","ingestion/bad-records/fail-all","warehouse/paradigm/elt","warehouse/layering/two-layer-lite","warehouse/modeling/kimball-dimensional","warehouse/topology/single-warehouse","warehouse/engine/postgres-dwh","warehouse/transform/dbt","warehouse/tenancy/single-tenant","warehouse/scd/scd-type-1","serving/topology/same-engine-serving-schema","serving/cadence/uniform-push","serving/ddl/migration-managed","serving/retention/full-history","serving/store/postgres-serving","serving/pusher/engine-native-bridge","serving/sync/atomic-full-swap","consumption/access/direct-db-view","consumption/isolation/per-consumer-role","consumption/targets/bi-self-hosted","consumption/targets/web-mobile-app","orchestration/execution/in-process-worker","orchestration/model/task-based-dag","orchestration/engine/lightweight-scheduler","orchestration/trigger/scheduled-cron","orchestration/parallelism/sequential-simple","orchestration/sla/basic-failure-alert","orchestration/runtime/single-node-vps","bridges/quality/dq-standard","bridges/pii/pii-none","bridges/contract/contract-pragmatic","bridges/lineage/lineage-light","git/branching/trunk-main","git/team/solo","git/versioning/unified","git/data-ci/ci-static-unit","ops/hosting/vps-docker-compose","ops/secrets/env-vps","ops/observability/logs-and-webhook","ops/cost/cost-vps-resource"]},{"id":"vps-clickhouse-pg-serving","title":"VPS ClickHouse + Postgres Serving + OpenAPI (Flagship)","description":"Stack self-hosted VPS multi-cadence dengan dlt/Python isolated extractors, ClickHouse DWH + dbt Medallion/Kimball+OBT, PostgreSQL Serving (multi-cadence push, rolling hot window), Data API OpenAPI + BI internal, dan Dagster asset-based","domains":["ingestion","warehouse","serving","consumption","orchestration","git","ops"],"modules":["ingestion/engine/dlt","ingestion/engine/python-custom","ingestion/topology/isolated-extractors","ingestion/cadence/multi-cadence","ingestion/sources/oltp-db","ingestion/sources/rest-graphql-api","ingestion/pattern/full-refresh","ingestion/pattern/incremental-batch","ingestion/pattern/sliding-window-resync","ingestion/landing/object-storage-landing","ingestion/schema-drift/raw-json-envelope","ingestion/bad-records/quarantine-dlq","warehouse/paradigm/elt","warehouse/layering/medallion","warehouse/modeling/kimball-plus-obt","warehouse/topology/domain-modular","warehouse/engine/clickhouse","warehouse/transform/dbt","warehouse/tenancy/single-tenant","warehouse/scd/scd-type-2","serving/topology/dedicated-serving-db","serving/cadence/multi-cadence-push","serving/ddl/migration-managed","serving/retention/rolling-hot-window","serving/store/postgres-serving","serving/pusher/python-custom-loader","serving/pusher/sling-bulk-cli","serving/sync/atomic-full-swap","serving/sync/partition-replace","consumption/access/data-api-openapi","consumption/access/direct-db-view","consumption/isolation/per-consumer-role","consumption/targets/bi-self-hosted","consumption/targets/web-mobile-app","orchestration/execution/thin-orchestrator-containers","orchestration/model/asset-based","orchestration/engine/dagster","orchestration/trigger/scheduled-cron","orchestration/trigger/asset-freshness-driven","orchestration/parallelism/dynamic-fanout-partitioned","orchestration/sla/sla-freshness-tiered","orchestration/runtime/single-node-vps","bridges/quality/dq-standard","bridges/pii/pii-mask-at-transform","bridges/contract/contract-enforced","bridges/lineage/lineage-light","git/branching/main-staging","git/team/multi-role","git/versioning/scoped","git/data-ci/ci-static-unit","ops/hosting/vps-docker-compose","ops/secrets/env-vps","ops/observability/metrics-and-tracing","ops/cost/cost-vps-resource"]}],"sections":[{"index":"01","domain":"ingestion","label":"Ingestion","hint":"INGESTION_GUIDE.md","description":"Penarikan data dari sumber ke raw/landing: engine, topologi, cadence, sumber, pola tarik, schema drift, \u0026 bad records.","guideFile":"INGESTION_GUIDE.md","specFile":"INGESTION_SPEC.md","groups":[{"key":"ingestion/engine","domain":"ingestion","group":"engine","title":"Tool / Engine Ingestion","description":"Engine penarikan data (dapat memilih lebih dari satu untuk multi-engine).","multiple":true,"modules":[{"id":"ingestion/engine/python-custom","domain":"ingestion","group":"engine","title":"Python Custom Extractor","description":"Pipeline ingestion berbasis skrip Python custom (httpx, psycopg/sqlalchemy, polars/pyarrow) dengan struktur bersih, typing ketat, dan streaming anti-OOM","order":10,"provides":["ingest:python","ingest:code"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/engine/dlt","domain":"ingestion","group":"engine","title":"dlt (data load tool)","description":"Pipeline Extract-Load menggunakan library Python dlt dengan pengelolaan state/watermark, write disposition idempoten, dan kontrol skema eksplisit","order":11,"provides":["ingest:python","ingest:code"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/engine/sql-native-load","domain":"ingestion","group":"engine","title":"SQL / CLI Native Load","description":"Transfer data bulk berkecepatan tinggi berbasis SQL/CLI native (COPY, bq load, DuckDB, Sling) dengan staging table, transaksi atomik, dan proteksi sumber","order":12,"provides":["ingest:sql-cli"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/engine/airbyte","domain":"ingestion","group":"engine","title":"Airbyte","description":"Integrasi konektor Airbyte (Self-Hosted atau Cloud) dengan konfigurasi declaratif/IaC, sync mode idempoten, dan tata kelola operasional","order":13,"provides":["ingest:platform","ingest:cdc-capable"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/engine/cdc-engine","domain":"ingestion","group":"engine","title":"CDC Engine (WAL / Binlog)","description":"Change Data Capture berbasis log transaksi database (Debezium, Postgres Logical Replication, PeerDB, Cloud CDC) beserta proteksi ketat WAL/replication slot","order":14,"provides":["ingest:cdc-capable"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/engine/pyspark","domain":"ingestion","group":"engine","title":"PySpark / Apache Spark","description":"Ingestion terdistribusi skala besar berbasis PySpark dengan explicit schema, partisi JDBC/file terukur, anti-collect, dan tuning resource cluster","order":15,"provides":["ingest:spark","ingest:code"],"requires":[],"conflicts":[],"auto_include":[]}]},{"key":"ingestion/topology","domain":"ingestion","group":"topology","title":"Arsitektur / Topologi Ingestion","description":"Bentuk aplikasi \u0026 isolasi runtime penarikan data.","multiple":false,"modules":[{"id":"ingestion/topology/single-app","domain":"ingestion","group":"topology","title":"Single App / Monolith Runner","description":"Satu aplikasi \u0026 satu container runner yang mengeksekusi seluruh sumber ingestion dalam alur seragam untuk proyek ringan atau MVP","order":20,"provides":[],"requires":[],"conflicts":["ingestion/topology/modular-monolith","ingestion/topology/isolated-extractors","ingestion/cadence/multi-cadence"],"auto_include":[]},{"id":"ingestion/topology/modular-monolith","domain":"ingestion","group":"topology","title":"Modular Monolith (Plugin App)","description":"Satu image/aplikasi ingestion dengan isolasi ketat per modul sumber, kontrak seragam, larangan cross-import, dan CLI dispatch per resource group","order":21,"provides":["ingest:per-resource-dispatch"],"requires":[],"conflicts":["ingestion/topology/single-app","ingestion/topology/isolated-extractors"],"auto_include":[]},{"id":"ingestion/topology/isolated-extractors","domain":"ingestion","group":"topology","title":"Isolated Per-Source / Per-Group Extractors","description":"Micro-app \u0026 container terpisah per sumber atau kelompok jadwal dengan Dockerfile, dependency, dan resource limit independen yang dikoordinasi 1 Orchestrator","order":22,"provides":["ingest:per-resource-dispatch"],"requires":[],"conflicts":["ingestion/topology/single-app","ingestion/topology/modular-monolith"],"auto_include":[]}]},{"key":"ingestion/cadence","domain":"ingestion","group":"cadence","title":"Model Jadwal Penarikan (Cadence)","description":"Jadwal seragam seluruh sumber atau berbeda per kelompok endpoint/modul.","multiple":false,"modules":[{"id":"ingestion/cadence/uniform-cadence","domain":"ingestion","group":"cadence","title":"Uniform Cadence (Jadwal Seragam)","description":"Seluruh sumber dan entitas ingestion ditarik pada satu ritme jadwal seragam dengan urutan deterministik dan satu batas SLA","order":30,"provides":[],"requires":[],"conflicts":["ingestion/cadence/multi-cadence"],"auto_include":[]},{"id":"ingestion/cadence/multi-cadence","domain":"ingestion","group":"cadence","title":"Multi-Cadence (Jadwal per Modul / Endpoint Group)","description":"Jadwal, watermark, dan isolasi kegagalan independen per kelompok endpoint (termasuk dalam satu sumber) dengan shared auth lock dan shared rate-limit pool","order":31,"provides":[],"requires":["ingest:per-resource-dispatch"],"conflicts":["ingestion/cadence/uniform-cadence","ingestion/topology/single-app"],"auto_include":[]}]},{"key":"ingestion/sources","domain":"ingestion","group":"sources","title":"Jenis Sumber Data","description":"Klasifikasi sumber data yang ditarik (bisa campuran dalam satu proyek).","multiple":true,"modules":[{"id":"ingestion/sources/oltp-db","domain":"ingestion","group":"sources","title":"Database OLTP (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB)","description":"Aturan penarikan aman dari database operasional/OLTP dengan read-replica, keyset pagination, proteksi transaksi panjang, dan handling delete","order":40,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/sources/rest-graphql-api","domain":"ingestion","group":"sources","title":"REST / GraphQL API","description":"Standar penarikan API eksternal termasuk cursor pagination, autentikasi aman, rate-limit, serta pola parent-child / detail fan-out yang tahan kegagalan","order":41,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/sources/file-object-storage","domain":"ingestion","group":"sources","title":"File \u0026 Object Storage (CSV, Excel, JSON/NDJSON, Parquet)","description":"Penarikan berkas dari S3/GCS/MinIO, SFTP, atau direktori lokal dengan file manifest/checksum anti-duplikat, streaming parsing, dan proteksi tipe data","order":42,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/sources/event-stream","domain":"ingestion","group":"sources","title":"Event \u0026 Message Stream (Kafka, Redpanda, RabbitMQ, Pub/Sub)","description":"Konsumsi event stream ke raw/landing secara at-least-once yang idempoten dengan commit offset manual setelah tulis sukses, micro-batching, dan DLQ","order":43,"provides":["source:event-stream"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/sources/spreadsheet-saas","domain":"ingestion","group":"sources","title":"Spreadsheet \u0026 SaaS (Google Sheets, Airtable, ERP/CRM)","description":"Penarikan data manual/semi-terstruktur dari spreadsheet dan SaaS dengan kontrak header ketat, normalisasi tipe defensif, dan proteksi terhadap edit manusia","order":44,"provides":[],"requires":[],"conflicts":[],"auto_include":[]}]},{"key":"ingestion/pattern","domain":"ingestion","group":"pattern","title":"Pola Penarikan Data","description":"Strategi tarik data per resource/endpoint group.","multiple":true,"modules":[{"id":"ingestion/pattern/full-refresh","domain":"ingestion","group":"pattern","title":"Full Refresh / Snapshot","description":"Pola tarik penuh atau snapshot periodik dengan atomic swap, pengaman anti-empty-overwrite, dan batas kelayakan volume","order":50,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/pattern/incremental-batch","domain":"ingestion","group":"pattern","title":"Incremental Batch (Watermark / Cursor / Partition)","description":"Penarikan bertahap berbasis watermark timestamp, cursor ID, atau partisi tanggal dengan safety overlap, inklusivitas batas waktu, dan dukungan backfill aman","order":51,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/pattern/sliding-window-resync","domain":"ingestion","group":"pattern","title":"Sliding-Window / Delayed Re-sync (H-N Hari)","description":"Pola tarik ulang mundur H-N hari untuk data yang lambat final (settlement, finance, rekonsiliasi, atribusi iklan) secara idempoten tanpa duplikasi","order":52,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/pattern/cdc","domain":"ingestion","group":"pattern","title":"CDC (Change Data Capture)","description":"Pola penarikan event perubahan baris (INSERT/UPDATE/DELETE) dari log transaksi dengan pengurutan deterministik, penanganan delete/tombstone, dan rekonsiliasi berkala","order":53,"provides":[],"requires":["ingest:cdc-capable"],"conflicts":[],"auto_include":[]},{"id":"ingestion/pattern/streaming-webhook","domain":"ingestion","group":"pattern","title":"Streaming / Webhook + Batch Reconciliation","description":"Penerimaan event real-time \u0026 webhook eksternal dengan verifikasi signature, fast-ack, idempotency key, dan batch reconciliation periodik untuk menjamin kelengkapan data","order":54,"provides":[],"requires":[],"conflicts":[],"auto_include":[]}]},{"key":"ingestion/landing","domain":"ingestion","group":"landing","title":"Zona Pendaratan (Landing Zone)","description":"Langsung ke tabel raw DWH atau melalui Object Storage immutable.","multiple":false,"modules":[{"id":"ingestion/landing/direct-dwh-raw","domain":"ingestion","group":"landing","title":"Direct DWH Raw Schema","description":"Pendaratan data langsung ke schema raw.* di dalam DWH dengan isolasi hak akses, staging sementara, dan bulk load terukur tanpa object storage terpisah","order":60,"provides":[],"requires":[],"conflicts":["ingestion/landing/object-storage-landing"],"auto_include":[]},{"id":"ingestion/landing/object-storage-landing","domain":"ingestion","group":"landing","title":"Object Storage Landing Zone (S3 / GCS / MinIO)","description":"Pendaratan data sebagai file immutable (Parquet/NDJSON) berpartisi Hive di Object Storage sebelum dimuat atau dibaca oleh DWH/Lakehouse","order":61,"provides":["landing:object-storage"],"requires":[],"conflicts":["ingestion/landing/direct-dwh-raw"],"auto_include":[]}]},{"key":"ingestion/schema-drift","domain":"ingestion","group":"schema-drift","title":"Kebijakan Perubahan Skema (Schema Drift)","description":"Sikap pipeline saat skema sumber berubah.","multiple":false,"modules":[{"id":"ingestion/schema-drift/strict-fail-fast","domain":"ingestion","group":"schema-drift","title":"Strict Fail-Fast Schema Policy","description":"Kebijakan skema ketat yang langsung menggagalkan job dan memicu alert ketika kolom berubah tipe, bertambah tak terduga, atau hilang","order":70,"provides":[],"requires":[],"conflicts":["ingestion/schema-drift/auto-evolve","ingestion/schema-drift/raw-json-envelope"],"auto_include":[]},{"id":"ingestion/schema-drift/auto-evolve","domain":"ingestion","group":"schema-drift","title":"Auto-Evolve Schema Policy","description":"Kebijakan evolusi skema otomatis yang menambahkan kolom baru dengan warning dan mengisi NULL pada kolom hilang, namun tetap memblokir perubahan tipe breaking","order":71,"provides":[],"requires":[],"conflicts":["ingestion/schema-drift/strict-fail-fast","ingestion/schema-drift/raw-json-envelope"],"auto_include":[]},{"id":"ingestion/schema-drift/raw-json-envelope","domain":"ingestion","group":"schema-drift","title":"Raw JSON Envelope (Schema-on-Read)","description":"Penyimpanan payload sumber mentah utuh di dalam kolom JSON/JSONB/VARIANT disertai metadata kunci dan audit, lalu di-parse dan divalidasi di DWH","order":72,"provides":[],"requires":[],"conflicts":["ingestion/schema-drift/strict-fail-fast","ingestion/schema-drift/auto-evolve"],"auto_include":[]}]},{"key":"ingestion/bad-records","domain":"ingestion","group":"bad-records","title":"Penanganan Data Rusak (Bad Records)","description":"Batalkan seluruh batch atau alihkan baris cacat ke quarantine/DLQ.","multiple":false,"modules":[{"id":"ingestion/bad-records/fail-all","domain":"ingestion","group":"bad-records","title":"Fail-All (Zero Partial Corrupt Data)","description":"Kebijakan ketat di mana satu baris cacat membatalkan seluruh batch secara atomik untuk menjamin integritas penuh pada data transaksi atau keuangan","order":80,"provides":[],"requires":[],"conflicts":["ingestion/bad-records/quarantine-dlq"],"auto_include":[]},{"id":"ingestion/bad-records/quarantine-dlq","domain":"ingestion","group":"bad-records","title":"Quarantine / Dead-Letter Queue (DLQ)","description":"Pemisahan baris cacat ke tabel atau folder _quarantine beserta alasan error sambil tetap memuat baris valid, dilengkapi batas ambang kegagalan dan alur replay","order":81,"provides":[],"requires":[],"conflicts":["ingestion/bad-records/fail-all"],"auto_include":[]}]}]},{"index":"02","domain":"warehouse","label":"Warehouse \u0026 Transform","hint":"WAREHOUSE_GUIDE.md","description":"Arsitektur DWH (ETL/ELT, layering, modeling, topologi), storage engine, tool transformasi, tenancy, \u0026 SCD.","guideFile":"WAREHOUSE_GUIDE.md","specFile":"WAREHOUSE_SPEC.md","groups":[{"key":"warehouse/paradigm","domain":"warehouse","group":"paradigm","title":"Paradigma Alur Transformasi","description":"Urutan Extract-Load-Transform (ELT push-down, ETL eksternal, atau Hybrid EtLT).","multiple":false,"modules":[{"id":"warehouse/paradigm/elt","domain":"warehouse","group":"paradigm","title":"ELT (Extract-Load-Transform Push-Down)","description":"Transformasi utama dijalankan push-down di dalam DWH menggunakan SQL deklaratif setelah raw data mendarat utuh","order":10,"provides":[],"requires":["transform:sql-pushdown"],"conflicts":["warehouse/paradigm/etl","warehouse/paradigm/etlt-hybrid"],"auto_include":[]},{"id":"warehouse/paradigm/etl","domain":"warehouse","group":"paradigm","title":"ETL (External Compute Transform)","description":"Transformasi dijalankan di compute eksternal (Python DataFrame / PySpark) sebelum hasil matang dimuat ke DWH","order":11,"provides":[],"requires":["transform:external-compute"],"conflicts":["warehouse/paradigm/elt","warehouse/paradigm/etlt-hybrid"],"auto_include":[]},{"id":"warehouse/paradigm/etlt-hybrid","domain":"warehouse","group":"paradigm","title":"EtLT Hybrid (Pre-Processing Ringan + ELT Push-Down)","description":"Pre-processing teknis ringan sebelum landing (parsing/Parquet/masking PII) diikuti ELT bisnis push-down di dalam DWH","order":12,"provides":[],"requires":[],"conflicts":["warehouse/paradigm/elt","warehouse/paradigm/etl"],"auto_include":[]}]},{"key":"warehouse/layering","domain":"warehouse","group":"layering","title":"Arsitektur Layering Data","description":"Lapisan pematangan data di dalam DWH/Lakehouse.","multiple":false,"modules":[{"id":"warehouse/layering/medallion","domain":"warehouse","group":"layering","title":"Medallion Architecture (Bronze -\u003e Silver -\u003e Gold)","description":"Pemisahan data tiga lapis (Bronze raw immutable, Silver bersih \u0026 conformed, Gold business marts/KPI)","order":20,"provides":[],"requires":[],"conflicts":["warehouse/layering/staging-int-mart","warehouse/layering/two-layer-lite"],"auto_include":[]},{"id":"warehouse/layering/staging-int-mart","domain":"warehouse","group":"layering","title":"Staging -\u003e Intermediate -\u003e Mart","description":"Pola 3 lapis analitik (Staging 1:1 per source, Intermediate untuk join \u0026 logika bisnis, Mart final siap konsumsi)","order":21,"provides":[],"requires":[],"conflicts":["warehouse/layering/medallion","warehouse/layering/two-layer-lite"],"auto_include":[]},{"id":"warehouse/layering/two-layer-lite","domain":"warehouse","group":"layering","title":"Two-Layer Lite (Raw -\u003e Mart)","description":"Arsitektur 2 lapis ringkas (Raw langsung ke Mart) khusus proyek kecil/MVP dengan kompleksitas rendah","order":22,"provides":[],"requires":[],"conflicts":["warehouse/layering/medallion","warehouse/layering/staging-int-mart"],"auto_include":[]}]},{"key":"warehouse/modeling","domain":"warehouse","group":"modeling","title":"Paradigma Data Modeling","description":"Bentuk tabel analitik inti dan mart.","multiple":false,"modules":[{"id":"warehouse/modeling/kimball-dimensional","domain":"warehouse","group":"modeling","title":"Kimball Dimensional Modeling (Star Schema)","description":"Pemodelan Star Schema dengan tabel fact_* dan dim_* berbasis conformed dimensions, surrogate key, dan grain eksplisit","order":30,"provides":[],"requires":[],"conflicts":["warehouse/modeling/obt-wide","warehouse/modeling/kimball-plus-obt","warehouse/modeling/data-vault"],"auto_include":[]},{"id":"warehouse/modeling/obt-wide","domain":"warehouse","group":"modeling","title":"One Big Table (OBT / Wide Denormalized)","description":"Tabel lebar denormalisasi siap baca untuk engine columnar/OLAP dan BI tanpa join runtime yang mahal","order":31,"provides":[],"requires":[],"conflicts":["warehouse/modeling/kimball-dimensional","warehouse/modeling/kimball-plus-obt","warehouse/modeling/data-vault"],"auto_include":[]},{"id":"warehouse/modeling/kimball-plus-obt","domain":"warehouse","group":"modeling","title":"Hybrid Kimball Core + OBT Marts","description":"Star Schema (fact/dim) di lapisan Core/Silver sebagai single source of truth, lalu OBT/agregasi di Mart/Gold untuk Serving dan BI","order":32,"provides":[],"requires":[],"conflicts":["warehouse/modeling/kimball-dimensional","warehouse/modeling/obt-wide","warehouse/modeling/data-vault"],"auto_include":[]},{"id":"warehouse/modeling/data-vault","domain":"warehouse","group":"modeling","title":"Data Vault 2.0 (Hub, Link, Satellite -\u003e Information Mart)","description":"Pemodelan Data Vault 2.0 untuk auditabilitas penuh, banyak sumber paralel, dan evolusi skema independen menuju Information Mart","order":33,"provides":[],"requires":[],"conflicts":["warehouse/modeling/kimball-dimensional","warehouse/modeling/obt-wide","warehouse/modeling/kimball-plus-obt"],"auto_include":[]}]},{"key":"warehouse/topology","domain":"warehouse","group":"topology","title":"Topologi Proyek DWH","description":"Struktur monolitik per layer atau modular per domain bisnis.","multiple":false,"modules":[{"id":"warehouse/topology/single-warehouse","domain":"warehouse","group":"topology","title":"Single Warehouse (Monolithic by Layer)","description":"Satu proyek dan struktur schema DWH terorganisasi berdasarkan layer saja untuk tim kecil hingga menengah","order":40,"provides":[],"requires":[],"conflicts":["warehouse/topology/domain-modular"],"auto_include":[]},{"id":"warehouse/topology/domain-modular","domain":"warehouse","group":"topology","title":"Domain-Modular Warehouse","description":"Organisasi DWH modular per domain bisnis dengan conformed dimensions bersama, batas kontrak tegas, dan larangan circular dependency","order":41,"provides":[],"requires":[],"conflicts":["warehouse/topology/single-warehouse"],"auto_include":[]}]},{"key":"warehouse/engine","domain":"warehouse","group":"engine","title":"Engine Storage DWH / Lakehouse","description":"Engine penyimpanan dan komputasi analitik utama.","multiple":false,"modules":[{"id":"warehouse/engine/postgres-dwh","domain":"warehouse","group":"engine","title":"PostgreSQL (Self-Hosted DWH)","description":"PostgreSQL sebagai engine DWH dengan declarative partitioning, BRIN/B-Tree index, bulk COPY, serta maintenance VACUUM dan backup","order":50,"provides":["dwh:postgres","dwh:sql","dwh:vps"],"requires":[],"conflicts":["warehouse/engine/duckdb","warehouse/engine/clickhouse","warehouse/engine/bigquery","warehouse/engine/snowflake","warehouse/engine/open-lakehouse"],"auto_include":[]},{"id":"warehouse/engine/duckdb","domain":"warehouse","group":"engine","title":"DuckDB (Embedded / Self-Hosted / MotherDuck)","description":"Engine OLAP columnar embedded/serverless di atas Parquet/Object Storage dengan disiplin single-writer, memory limit, dan backup file/Parquet","order":51,"provides":["dwh:duckdb","dwh:sql","dwh:vps"],"requires":[],"conflicts":["warehouse/engine/postgres-dwh","warehouse/engine/clickhouse","warehouse/engine/bigquery","warehouse/engine/snowflake","warehouse/engine/open-lakehouse"],"auto_include":[]},{"id":"warehouse/engine/clickhouse","domain":"warehouse","group":"engine","title":"ClickHouse (Self-Hosted VPS / Cloud)","description":"Engine OLAP columnar ClickHouse dengan desain MergeTree/ORDER BY key, batch insert besar, anti-mutation, serta backup dan manajemen part/disk","order":52,"provides":["dwh:clickhouse","dwh:sql","dwh:vps"],"requires":[],"conflicts":["warehouse/engine/postgres-dwh","warehouse/engine/duckdb","warehouse/engine/bigquery","warehouse/engine/snowflake","warehouse/engine/open-lakehouse"],"auto_include":[]},{"id":"warehouse/engine/bigquery","domain":"warehouse","group":"engine","title":"Google BigQuery (Cloud Serverless)","description":"Cloud DWH serverless BigQuery dengan wajib partition filter, clustering, anti SELECT *, maximum_bytes_billed, serta snapshot dan lifecycle ops","order":53,"provides":["dwh:bigquery","dwh:sql","dwh:cloud"],"requires":[],"conflicts":["warehouse/engine/postgres-dwh","warehouse/engine/duckdb","warehouse/engine/clickhouse","warehouse/engine/snowflake","warehouse/engine/open-lakehouse"],"auto_include":[]},{"id":"warehouse/engine/snowflake","domain":"warehouse","group":"engine","title":"Snowflake (Cloud Data Platform)","description":"Cloud DWH Snowflake dengan isolasi virtual warehouse, auto-suspend, clustering terukur, Zero-Copy Cloning, Time Travel, dan FinOps ops","order":54,"provides":["dwh:snowflake","dwh:sql","dwh:cloud"],"requires":[],"conflicts":["warehouse/engine/postgres-dwh","warehouse/engine/duckdb","warehouse/engine/clickhouse","warehouse/engine/bigquery","warehouse/engine/open-lakehouse"],"auto_include":[]},{"id":"warehouse/engine/open-lakehouse","domain":"warehouse","group":"engine","title":"Open Lakehouse (Apache Iceberg / Delta Lake)","description":"Storage tabel terbuka di atas Object Storage (S3/GCS/MinIO) dengan ACID, schema evolution, compaction, snapshot expiration, dan catalog governance","order":55,"provides":["dwh:lakehouse","dwh:sql"],"requires":[],"conflicts":["warehouse/engine/postgres-dwh","warehouse/engine/duckdb","warehouse/engine/clickhouse","warehouse/engine/bigquery","warehouse/engine/snowflake"],"auto_include":["ingestion/landing/object-storage-landing"]}]},{"key":"warehouse/transform","domain":"warehouse","group":"transform","title":"Tool / Engine Transformasi","description":"Tool penulisan transformasi (dapat dikombinasikan, mis. dbt + Python).","multiple":true,"modules":[{"id":"warehouse/transform/dbt","domain":"warehouse","group":"transform","title":"dbt (Core / Cloud)","description":"Framework transformasi SQL modular dbt dengan ref/source lineage, incremental safety, schema YAML \u0026 tests, serta disiplin CI/CD Git","order":60,"provides":["transform:sql-pushdown"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"warehouse/transform/sqlmesh","domain":"warehouse","group":"transform","title":"SQLMesh","description":"Framework transformasi SQL berbasis Virtual Data Environments, state-aware incremental intervals, audits, dan CI/CD plan-apply","order":61,"provides":["transform:sql-pushdown"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"warehouse/transform/pure-sql","domain":"warehouse","group":"transform","title":"Pure SQL Scripts / Migration-Managed SQL","description":"Transformasi SQL murni berversi tanpa framework tambahan dengan template parameter aman, eksekusi atomik, dan runner terstruktur","order":62,"provides":["transform:sql-pushdown"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"warehouse/transform/python-dataframe","domain":"warehouse","group":"transform","title":"Python DataFrame (Polars / DuckDB-Python / Pandas)","description":"Transformasi data menggunakan Python DataFrame (Polars, DuckDB-Python, atau Pandas) dengan disiplin lazy/streaming, tipe eksak, anti-loop, dan unit test","order":63,"provides":["transform:external-compute"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"warehouse/transform/pyspark","domain":"warehouse","group":"transform","title":"PySpark / Spark SQL","description":"Transformasi terdistribusi dengan PySpark/Spark SQL yang mengutamakan built-in functions, anti-skew/anti-collect, explicit schema, dan idempotent partition write","order":64,"provides":["transform:external-compute","transform:sql-pushdown"],"requires":[],"conflicts":[],"auto_include":[]}]},{"key":"warehouse/tenancy","domain":"warehouse","group":"tenancy","title":"Model Tenancy DWH","description":"Single-tenant internal atau multi-tenant dengan isolasi tenant_id.","multiple":false,"modules":[{"id":"warehouse/tenancy/single-tenant","domain":"warehouse","group":"tenancy","title":"Single-Tenant Warehouse","description":"DWH internal satu organisasi/perusahaan tanpa kompleksitas isolasi tenant_id lintas-klien","order":70,"provides":["tenancy:single"],"requires":[],"conflicts":["warehouse/tenancy/multi-tenant","consumption/isolation/tenant-rls-isolated"],"auto_include":[]},{"id":"warehouse/tenancy/multi-tenant","domain":"warehouse","group":"tenancy","title":"Multi-Tenant Warehouse","description":"Isolasi data multi-klien/organisasi dalam satu DWH berbasis tenant_id wajib yang disinkronkan hingga Serving dan Consumption","order":71,"provides":["tenancy:multi"],"requires":[],"conflicts":["warehouse/tenancy/single-tenant"],"auto_include":[]}]},{"key":"warehouse/scd","domain":"warehouse","group":"scd","title":"Pola Historis Dimensi (SCD)","description":"Overwrite terbaru (SCD Type 1) atau simpan riwayat perubahan (SCD Type 2).","multiple":false,"modules":[{"id":"warehouse/scd/scd-type-1","domain":"warehouse","group":"scd","title":"SCD Type 1 (Overwrite Current State)","description":"Dimensi hanya menyimpan atribut kondisi terbaru tanpa melacak riwayat perubahan nilai lama","order":80,"provides":[],"requires":[],"conflicts":["warehouse/scd/scd-type-2"],"auto_include":[]},{"id":"warehouse/scd/scd-type-2","domain":"warehouse","group":"scd","title":"SCD Type 2 (Full Change History)","description":"Dimensi menyimpan seluruh riwayat perubahan atribut dengan valid_from, valid_to, is_current, dan surrogate key per versi","order":81,"provides":[],"requires":[],"conflicts":["warehouse/scd/scd-type-1"],"auto_include":[]}]}]},{"index":"03","domain":"serving","label":"Serving Layer","hint":"SERVING_GUIDE.md","description":"Topologi serving store, push cadence, DDL, retensi hot-window, target store, pusher, \u0026 strategi sync zero-downtime.","guideFile":"SERVING_GUIDE.md","specFile":"SERVING_SPEC.md","groups":[{"key":"serving/topology","domain":"serving","group":"topology","title":"Topologi Serving Layer","description":"Serving DB terpisah, schema pada engine DWH yang sama, atau multi-store.","multiple":false,"modules":[{"id":"serving/topology/dedicated-serving-db","domain":"serving","group":"topology","title":"Dedicated Serving Database","description":"Database Serving terpisah dari DWH untuk isolasi beban baca konsumen App/BI terhadap beban transformasi analitik berat.","order":10,"provides":["serving:dedicated"],"requires":[],"conflicts":["serving/topology/same-engine-serving-schema","serving/topology/multi-store-serving"],"auto_include":[]},{"id":"serving/topology/same-engine-serving-schema","domain":"serving","group":"topology","title":"Same-Engine Serving Schema","description":"Schema khusus serving atau Materialized View di dalam engine DWH yang sama dengan isolasi role, resource, dan akses konsumen ketat.","order":11,"provides":["serving:same-engine"],"requires":[],"conflicts":["serving/topology/dedicated-serving-db","serving/topology/multi-store-serving"],"auto_include":[]},{"id":"serving/topology/multi-store-serving","domain":"serving","group":"topology","title":"Multi-Store (Polyglot) Serving","description":"Distribusi hasil mart DWH ke lebih dari satu jenis Serving Store (misalnya PostgreSQL, ClickHouse, Redis, atau Object Storage) secara konsisten dan terisolasi.","order":12,"provides":["serving:dedicated","serving:multi-store"],"requires":[],"conflicts":["serving/topology/dedicated-serving-db","serving/topology/same-engine-serving-schema"],"auto_include":[]}]},{"key":"serving/cadence","domain":"serving","group":"cadence","title":"Model Jadwal Push Serving","description":"Gelombang push seragam atau multi-cadence per kelompok tabel/mart.","multiple":false,"modules":[{"id":"serving/cadence/uniform-push","domain":"serving","group":"cadence","title":"Uniform Push Cadence","description":"Seluruh tabel mart di Serving disinkronkan dalam satu gelombang seragam setelah seluruh pipeline DWH selesai dan lulus Quality Gate.","order":20,"provides":[],"requires":[],"conflicts":["serving/cadence/multi-cadence-push"],"auto_include":[]},{"id":"serving/cadence/multi-cadence-push","domain":"serving","group":"cadence","title":"Multi-Cadence Push per Consistency Group","description":"Jadwal push Serving dibedakan per kelompok tabel/mart berdasarkan SLA freshness dengan consistency group dan state push terisolasi.","order":21,"provides":[],"requires":[],"conflicts":["serving/cadence/uniform-push"],"auto_include":[]}]},{"key":"serving/ddl","domain":"serving","group":"ddl","title":"Pengelolaan DDL \u0026 Skema Serving","description":"Migrasi SQL berversi atau deklaratif dikelola loader.","multiple":false,"modules":[{"id":"serving/ddl/migration-managed","domain":"serving","group":"ddl","title":"Migration-Managed Serving DDL","description":"Skema tabel, constraint, view kontrak, dan index Serving dikelola lewat file migrasi SQL berversi (goose, dbmate, Alembic, atau Flyway) di repositori Git.","order":30,"provides":[],"requires":[],"conflicts":["serving/ddl/loader-managed"],"auto_include":[]},{"id":"serving/ddl/loader-managed","domain":"serving","group":"ddl","title":"Loader-Managed Serving DDL","description":"Skrip/tool pusher membuat dan menyelaraskan struktur tabel fisik Serving secara deklaratif dari skema mart DWH dengan pagar pengaman kontrak kolom.","order":31,"provides":[],"requires":[],"conflicts":["serving/ddl/migration-managed"],"auto_include":[]}]},{"key":"serving/retention","domain":"serving","group":"retention","title":"Kebijakan Retensi Serving","description":"Simpan histori penuh atau jendela data panas (rolling hot window).","multiple":false,"modules":[{"id":"serving/retention/full-history","domain":"serving","group":"retention","title":"Full-History Serving Retention","description":"Seluruh rentang histori dari mart DWH dipertahankan di Serving Layer dengan strategi partisi, indexing, dan kontrol pertumbuhan storage.","order":40,"provides":[],"requires":[],"conflicts":["serving/retention/rolling-hot-window"],"auto_include":[]},{"id":"serving/retention/rolling-hot-window","domain":"serving","group":"retention","title":"Rolling Hot-Window Retention","description":"Serving hanya menyimpan jendela data panas (misalnya 90 hari atau 12-24 bulan terakhir) dengan pembersihan partisi kadaluarsa otomatis, sementara histori penuh tetap di DWH.","order":41,"provides":[],"requires":[],"conflicts":["serving/retention/full-history"],"auto_include":[]}]},{"key":"serving/store","domain":"serving","group":"store","title":"Target Serving Store","description":"Penyimpanan baca untuk App dan BI (multi-select untuk polyglot serving).","multiple":true,"modules":[{"id":"serving/store/postgres-serving","domain":"serving","group":"store","title":"PostgreSQL Serving Store","description":"Standar skema, indexing, bulk COPY, partitioning, MV CONCURRENTLY, connection pooling, dan operasional PostgreSQL sebagai Serving Store.","order":50,"provides":["serving-store:postgres"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/store/clickhouse-serving","domain":"serving","group":"store","title":"ClickHouse Serving Store","description":"Standar engine MergeTree/AggregatingMergeTree, ORDER BY key, atomic EXCHANGE TABLES, proteksi mutasi, dan operasional ClickHouse sebagai Serving Store analitik sub-detik.","order":51,"provides":["serving-store:clickhouse"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/store/redis-valkey","domain":"serving","group":"store","title":"Redis / Valkey Serving Store","description":"Standar key-value serving sub-milidetik (lookup, leaderboard, online feature store) dengan namespacing key, TTL wajib, pipelining, atomic pointer swap, dan proteksi operasional.","order":52,"provides":["serving-store:redis"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/store/direct-dwh-serving","domain":"serving","group":"store","title":"Direct DWH Serving","description":"Menyajikan mart DWH langsung ke konsumen BI/Analytics melalui curated views/marts pada BigQuery, Snowflake, DuckDB, atau Open Lakehouse dengan guardrail biaya dan performa.","order":53,"provides":["serving-store:direct-dwh"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/store/file-object-export","domain":"serving","group":"store","title":"File / Object Storage Export Serving","description":"Menyajikan dataset matang dalam format Parquet, CSV, atau NDJSON terpartisi ke Object Storage (S3/GCS/MinIO) dengan publikasi atomik dan manifest integritas.","order":54,"provides":["serving-store:file-export"],"requires":[],"conflicts":[],"auto_include":[]}]},{"key":"serving/pusher","domain":"serving","group":"pusher","title":"Tool / Engine Push (DWH -\u003e Serving)","description":"Mekanisme transfer data matang dari DWH ke Serving Store.","multiple":true,"modules":[{"id":"serving/pusher/python-custom-loader","domain":"serving","group":"pusher","title":"Python Custom Serving Loader","description":"Skrip/service pusher Python (psycopg COPY, Polars, DuckDB, atau redis-py) yang terstruktur, streaming anti-OOM, idempoten, dengan rekonsiliasi otomatis dan structured logging.","order":60,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/pusher/sling-bulk-cli","domain":"serving","group":"pusher","title":"Sling / Bulk CLI Pusher","description":"Transfer bulk berkecepatan tinggi DWH ke Serving menggunakan Sling atau bulk CLI deklaratif dengan replication YAML terversi, mode aman, dan post-hook rekonsiliasi.","order":61,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/pusher/engine-native-bridge","domain":"serving","group":"pusher","title":"Engine-Native Bridge / Export-Import","description":"Transfer langsung memanfaatkan jembatan bawaan engine (DuckDB ATTACH postgres, ClickHouse PostgreSQL engine, BigQuery Export ke COPY, atau SQL internal same-engine) dengan kontrol transaksi dan memori.","order":62,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/pusher/reverse-etl-tool","domain":"serving","group":"pusher","title":"Reverse ETL Tool (Census / Hightouch / Airbyte)","description":"Sinkronisasi terkelola dari mart DWH ke SaaS operasional (CRM, Marketing, Support, Webhook) menggunakan platform Reverse ETL dengan model kontrak, diff sync, dan trigger orkestrator.","order":63,"provides":[],"requires":[],"conflicts":[],"auto_include":[]}]},{"key":"serving/sync","domain":"serving","group":"sync","title":"Strategi Push / Sinkronisasi","description":"Pola pembaruan tabel serving secara zero-downtime dan idempoten.","multiple":true,"modules":[{"id":"serving/sync/atomic-full-swap","domain":"serving","group":"sync","title":"Atomic Full Swap (Blue-Green)","description":"Strategi sinkronisasi zero-downtime dengan memuat seluruh snapshot baru ke tabel staging (*_next), membangun index, rekonsiliasi, lalu melakukan RENAME/VIEW swap atomik sambil menyimpan *_prev 1 siklus.","order":70,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/sync/incremental-upsert","domain":"serving","group":"sync","title":"Incremental Upsert / Merge","description":"Sinkronisasi inkremental melalui tabel staging sementara lalu MERGE / ON CONFLICT ber-batch kecil dengan propagasi delete (tombstone) dan penanganan late-arriving data.","order":71,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/sync/partition-replace","domain":"serving","group":"sync","title":"Partition Replace / Sliding-Window Swap","description":"Pembaruan tabel fakta besar dengan membangun ulang partisi staging untuk rentang tanggal tertentu (misalnya H-7 hingga hari ini) lalu menukar partisi secara atomik.","order":72,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/sync/reverse-etl-push","domain":"serving","group":"sync","title":"Reverse ETL / Operational API Push","description":"Mendorong hasil mart DWH ke endpoint REST API, Webhook, atau sistem operasional eksternal dengan idempotency key, rate-limit control, diff detection, dan DLQ baris gagal.","order":73,"provides":[],"requires":[],"conflicts":[],"auto_include":[]}]}]},{"index":"04","domain":"consumption","label":"Consumption (App \u0026 BI)","hint":"CONSUMPTION_GUIDE.md","description":"Jalur akses ke Serving (Direct DB View vs Data API OpenAPI), isolasi role/RLS, target konsumen BI/App, \u0026 add-ons.","guideFile":"CONSUMPTION_GUIDE.md","specFile":"CONSUMPTION_SPEC.md","groups":[{"key":"consumption/access","domain":"consumption","group":"access","title":"Jalur Akses Utama ke Serving","description":"Direct Read-Only View dan/atau Backend Data API (OpenAPI) agar DB tidak terekspos.","multiple":true,"modules":[{"id":"consumption/access/direct-db-view","domain":"consumption","group":"access","title":"Direct Read-Only DB View Access","description":"Akses langsung read-only ke Serving DB melalui curated schema/view (serving.*/bi.*) dengan dedicated role, batas timeout/koneksi, dan isolasi jaringan privat.","order":10,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/access/data-api-openapi","domain":"consumption","group":"access","title":"Backend Data API (OpenAPI Contract-First)","description":"Layanan Backend Data API (Go/FastAPI/Node) berbasis kontrak OpenAPI agar Serving DB tidak pernah terekspos langsung ke klien, lengkap dengan auth, validasi, pagination, rate-limit, CI contract check, dan reverse proxy.","order":11,"provides":[],"requires":[],"conflicts":[],"auto_include":[]}]},{"key":"consumption/isolation","domain":"consumption","group":"isolation","title":"Model Isolasi Akses Konsumen","description":"Pemisahan role/quota per konsumen atau isolasi baris multi-tenant (RLS/JWT).","multiple":false,"modules":[{"id":"consumption/isolation/per-consumer-role","domain":"consumption","group":"isolation","title":"Isolasi Akses Per-Consumer Role","description":"Pemisahan kredensial, hak SELECT, statement_timeout, dan batas koneksi per kelas konsumen (app_reader, bi_reader, analyst_reader) sesuai prinsip least-privilege.","order":20,"provides":[],"requires":[],"conflicts":["consumption/isolation/tenant-rls-isolated"],"auto_include":[]},{"id":"consumption/isolation/tenant-rls-isolated","domain":"consumption","group":"isolation","title":"Isolasi Akses Multi-Tenant (RLS \u0026 Signed Context)","description":"Isolasi baris ketat berbasis tenant_id menggunakan PostgreSQL Row-Level Security (RLS) dan/atau signed tenant context (JWT) di Data API untuk proyek multi-tenant.","order":21,"provides":[],"requires":[],"conflicts":["consumption/isolation/per-consumer-role","warehouse/tenancy/single-tenant"],"auto_include":[]}]},{"key":"consumption/targets","domain":"consumption","group":"targets","title":"Target Konsumen (App \u0026 BI)","description":"Konsumen yang terhubung ke Serving Layer.","multiple":true,"modules":[{"id":"consumption/targets/bi-self-hosted","domain":"consumption","group":"targets","title":"BI Tools Self-Hosted (Metabase / Superset / Grafana)","description":"Standar integrasi, performa query, caching, manajemen definisi dashboard, dan operasional keamanan untuk BI Tools self-hosted di jaringan privat.","order":30,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/targets/bi-cloud-enterprise","domain":"consumption","group":"targets","title":"BI Tools Cloud / Enterprise (Looker Studio / Power BI / Tableau)","description":"Standar integrasi BI Cloud/Enterprise mencakup penyelarasan jadwal refresh/extract dengan jadwal push Serving, konektivitas aman (gateway/private link/service account), dan optimasi biaya query.","order":31,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/targets/web-mobile-app","domain":"consumption","group":"targets","title":"Web \u0026 Mobile Application Consumer","description":"Standar konsumsi data Serving oleh aplikasi Web/Mobile mencakup budget latensi, pagination, degradasi elegan saat data stale/maintenance, konsistensi format uang/waktu, dan perlindungan trafik tinggi.","order":32,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/targets/adhoc-analyst","domain":"consumption","group":"targets","title":"Ad-Hoc Analyst \u0026 Data Science Consumer","description":"Standar akses eksplorasi analis/data scientist dengan isolasi ketat (analyst_reader), guardrail memori/timeout/biaya, larangan akses PII mentah, dan alur promosi query berulang ke mart DWH.","order":33,"provides":[],"requires":[],"conflicts":[],"auto_include":[]}]},{"key":"consumption/addons","domain":"consumption","group":"addons","title":"Pelengkap Consumption (Opsional)","description":"Semantic layer, embedded analytics, atau scheduled file export.","multiple":true,"modules":[{"id":"consumption/addons/semantic-metric-layer","domain":"consumption","group":"addons","title":"Semantic \u0026 Metric Layer","description":"Lapisan definisi metrik tunggal (Cube, dbt Semantic Layer, atau Metric Catalog terversi) di atas Serving/DWH untuk mencegah metric drift lintas BI Tools, Data API, dan analis.","order":40,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/addons/embedded-analytics","domain":"consumption","group":"addons","title":"Embedded Analytics (Dashboard \u0026 Chart Tertanam)","description":"Standar keamanan, signed token/JWT berumur pendek, locked tenant filter server-side, isolasi performa, dan proteksi iframe/SDK untuk dashboard analitik yang tertanam di aplikasi web.","order":41,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/addons/file-feed-export","domain":"consumption","group":"addons","title":"Scheduled \u0026 On-Demand File Feed Export","description":"Standar pengiriman dan unduhan data massal dalam format CSV, Excel, atau Parquet via presigned URL berdurasi singkat, SFTP, atau asynchronous export job yang aman anti-OOM dan anti-CSV injection.","order":42,"provides":[],"requires":[],"conflicts":[],"auto_include":[]}]}]},{"index":"05","domain":"orchestration","label":"Orchestration","hint":"ORCHESTRATION_GUIDE.md","description":"Model eksekusi, DAG/Asset paradigm, engine orchestrator, trigger/sensor, parallelism/backfill, SLA/alert, \u0026 runtime.","guideFile":"ORCHESTRATION_GUIDE.md","specFile":"ORCHESTRATION_SPEC.md","groups":[{"key":"orchestration/execution","domain":"orchestration","group":"execution","title":"Model Eksekusi Orchestrator","description":"Compute di worker orchestrator, thin orchestrator + container, atau hybrid push-down.","multiple":false,"modules":[{"id":"orchestration/execution/in-process-worker","domain":"orchestration","group":"execution","title":"In-Process Worker Execution","description":"Eksekusi task compute ringan langsung di dalam proses worker orchestrator untuk stack sederhana/MVP dengan isolasi memori dan disiplin dependency.","order":10,"provides":[],"requires":[],"conflicts":["orchestration/execution/thin-orchestrator-containers","orchestration/execution/hybrid-pushdown"],"auto_include":[]},{"id":"orchestration/execution/thin-orchestrator-containers","domain":"orchestration","group":"execution","title":"Thin Orchestrator + Isolated Containers","description":"Orchestrator hanya mengatur jadwal, dependensi, retry, dan alerting; seluruh kerja berat dieksekusi pada container/pod terpisah per unit kerja.","order":11,"provides":[],"requires":[],"conflicts":["orchestration/execution/in-process-worker","orchestration/execution/hybrid-pushdown"],"auto_include":[]},{"id":"orchestration/execution/hybrid-pushdown","domain":"orchestration","group":"execution","title":"Hybrid Push-Down Execution","description":"Task kontrol dan glue ringan berjalan di worker/container, sementara beban berat didelegasikan (push-down) ke engine DWH atau platform eksternal secara asinkron.","order":12,"provides":[],"requires":[],"conflicts":["orchestration/execution/in-process-worker","orchestration/execution/thin-orchestrator-containers"],"auto_include":[]}]},{"key":"orchestration/model","domain":"orchestration","group":"model","title":"Paradigma Desain Pipeline","description":"Task-based DAG klasik atau Asset/Dataset-driven.","multiple":false,"modules":[{"id":"orchestration/model/task-based-dag","domain":"orchestration","group":"model","title":"Task-Based DAG Model","description":"Paradigma orkestrasi berbasis urutan tugas eksplisit (extract -\u003e transform -\u003e test -\u003e push_serving) dengan granularitas atomik dan batas tanggung jawab tegas.","order":20,"provides":[],"requires":[],"conflicts":["orchestration/model/asset-based"],"auto_include":[]},{"id":"orchestration/model/asset-based","domain":"orchestration","group":"model","title":"Asset-Based Orchestration Model","description":"Paradigma orkestrasi berbasis dependensi aset data (raw -\u003e mart -\u003e serving) dengan definisi materialisasi, partisi, dan freshness policy.","order":21,"provides":[],"requires":[],"conflicts":["orchestration/model/task-based-dag","orchestration/engine/lightweight-scheduler"],"auto_include":[]}]},{"key":"orchestration/engine","domain":"orchestration","group":"engine","title":"Engine Orchestrator","description":"Platform penjadwalan dan orkestrasi pipeline.","multiple":false,"modules":[{"id":"orchestration/engine/airflow","domain":"orchestration","group":"engine","title":"Apache Airflow","description":"Standar pengembangan DAG, TaskFlow API, Datasets/Assets, Connections, Pools, dan operasional metadata DB Apache Airflow.","order":30,"provides":[],"requires":[],"conflicts":["orchestration/engine/dagster","orchestration/engine/prefect","orchestration/engine/kestra","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/engine/dagster","domain":"orchestration","group":"engine","title":"Dagster","description":"Standar pengembangan Software-Defined Assets, Resources, Partitions, Asset Checks, dan operasional Daemon/Code Location Dagster.","order":31,"provides":[],"requires":[],"conflicts":["orchestration/engine/airflow","orchestration/engine/prefect","orchestration/engine/kestra","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/engine/prefect","domain":"orchestration","group":"engine","title":"Prefect","description":"Standar pengembangan Flows, Tasks, Deployments, Work Pools, Concurrency Limits, dan operasional Prefect Server/Workers.","order":32,"provides":[],"requires":[],"conflicts":["orchestration/engine/airflow","orchestration/engine/dagster","orchestration/engine/kestra","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/engine/kestra","domain":"orchestration","group":"engine","title":"Kestra","description":"Standar penulisan flow YAML deklaratif, namespace, plugin task runner, retry/timeout, dan operasional Kestra Server.","order":33,"provides":[],"requires":[],"conflicts":["orchestration/engine/airflow","orchestration/engine/dagster","orchestration/engine/prefect","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/engine/lightweight-scheduler","domain":"orchestration","group":"engine","title":"Lightweight Scheduler (Cron / Systemd / Ofelia / GitHub Actions)","description":"Penjadwalan ringan berbasis Cron, systemd timer, Ofelia, atau GitHub Actions dengan file lock anti-overlap, wrapper window deterministik, dan alerting gagal.","order":34,"provides":[],"requires":[],"conflicts":["orchestration/engine/airflow","orchestration/engine/dagster","orchestration/engine/prefect","orchestration/engine/kestra","orchestration/model/asset-based","orchestration/parallelism/dynamic-fanout-partitioned","orchestration/runtime/multi-worker-queue","orchestration/runtime/kubernetes-or-managed"],"auto_include":[]}]},{"key":"orchestration/trigger","domain":"orchestration","group":"trigger","title":"Strategi Trigger \u0026 Sensor","description":"Pemicu eksekusi berdasarkan jadwal, event/file sensor, atau freshness aset.","multiple":true,"modules":[{"id":"orchestration/trigger/scheduled-cron","domain":"orchestration","group":"trigger","title":"Scheduled Cron Trigger","description":"Pemicuan pipeline berbasis interval atau ekspresi cron terstandar dalam UTC dengan staggering jadwal dan anti-overlap.","order":40,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"orchestration/trigger/sensor-event-driven","domain":"orchestration","group":"trigger","title":"Sensor \u0026 Event-Driven Trigger","description":"Pemicuan pipeline berbasis kedatangan file, webhook, atau event eksternal dengan pola deferrable/reschedule non-blocking dan deduplikasi idempoten.","order":41,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"orchestration/trigger/asset-freshness-driven","domain":"orchestration","group":"trigger","title":"Asset \u0026 Freshness-Driven Trigger","description":"Pemicuan otomatis aset downstream berdasarkan pembaruan aset upstream yang lulus Quality Gate serta deklarasi kebijakan freshness (SLA).","order":42,"provides":[],"requires":["orchestration/model/asset-based"],"conflicts":[],"auto_include":[]}]},{"key":"orchestration/parallelism","domain":"orchestration","group":"parallelism","title":"Pola Parallelism \u0026 Backfill","description":"Eksekusi sekuensial sederhana atau dynamic fan-out terpartisi.","multiple":false,"modules":[{"id":"orchestration/parallelism/sequential-simple","domain":"orchestration","group":"parallelism","title":"Sequential \u0026 Simple Batch Execution","description":"Eksekusi task secara sekuensial atau batch kecil berurutan yang aman untuk sumber dengan rate-limit ketat serta host VPS berkapasitas terbatas.","order":50,"provides":[],"requires":[],"conflicts":["orchestration/parallelism/dynamic-fanout-partitioned"],"auto_include":[]},{"id":"orchestration/parallelism/dynamic-fanout-partitioned","domain":"orchestration","group":"parallelism","title":"Dynamic Fan-Out \u0026 Partitioned Backfill","description":"Eksekusi paralel dinamis per partisi tanggal, tenant, atau sumber (dynamic task mapping / partitioned runs) dengan batas concurrency dan pool yang terkontrol.","order":51,"provides":[],"requires":[],"conflicts":["orchestration/parallelism/sequential-simple","orchestration/engine/lightweight-scheduler"],"auto_include":[]}]},{"key":"orchestration/sla","domain":"orchestration","group":"sla","title":"Kebijakan SLA \u0026 Alerting","description":"Alert gagal dasar atau SLA/freshness miss bertingkat anti-spam.","multiple":false,"modules":[{"id":"orchestration/sla/basic-failure-alert","domain":"orchestration","group":"sla","title":"Basic Failure Alerting","description":"Notifikasi otomatis saat task atau pipeline gagal melalui webhook Slack, Telegram, atau Email dengan konteks diagnostik ringkas dan bebas secret.","order":60,"provides":[],"requires":[],"conflicts":["orchestration/sla/sla-freshness-tiered"],"auto_include":[]},{"id":"orchestration/sla/sla-freshness-tiered","domain":"orchestration","group":"sla","title":"Tiered SLA \u0026 Freshness Alerting","description":"Pemantauan SLA jadwal, kesegaran aset (freshness miss), klasifikasi severity bertingkat (Critical vs Warning), dan deduplikasi anti-alert-fatigue.","order":61,"provides":[],"requires":[],"conflicts":["orchestration/sla/basic-failure-alert"],"auto_include":[]}]},{"key":"orchestration/runtime","domain":"orchestration","group":"runtime","title":"Topologi Runtime Orchestrator","description":"Single-node VPS, multi-worker queue, atau Kubernetes/Managed Cloud.","multiple":false,"modules":[{"id":"orchestration/runtime/single-node-vps","domain":"orchestration","group":"runtime","title":"Single-Node VPS Runtime","description":"Menjalankan orchestrator pada satu VPS (Docker Compose / systemd) dengan tuning paralelisme konservatif dan isolasi resource agar tidak mengganggu DWH/Serving.","order":70,"provides":[],"requires":[],"conflicts":["orchestration/runtime/multi-worker-queue","orchestration/runtime/kubernetes-or-managed"],"auto_include":[]},{"id":"orchestration/runtime/multi-worker-queue","domain":"orchestration","group":"runtime","title":"Multi-Worker Queue Runtime","description":"Eksekusi terdistribusi berbasis antrean broker (mis. CeleryExecutor + Redis atau Prefect/Dagster multi-worker) dengan routing queue per profil beban.","order":71,"provides":[],"requires":[],"conflicts":["orchestration/runtime/single-node-vps","orchestration/runtime/kubernetes-or-managed","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/runtime/kubernetes-or-managed","domain":"orchestration","group":"runtime","title":"Kubernetes / Managed Cloud Runtime","description":"Eksekusi elastis berbasis pod dinamis (KubernetesExecutor/K8s Jobs) atau Managed Orchestrator Cloud dengan Workload Identity, pod resource spec, dan auto-cleanup.","order":72,"provides":[],"requires":[],"conflicts":["orchestration/runtime/single-node-vps","orchestration/runtime/multi-worker-queue","orchestration/engine/lightweight-scheduler"],"auto_include":[]}]}]},{"index":"06","domain":"bridge","label":"Bridges Lintas-Domain","hint":"Sinkronisasi Ingestion \u003c-\u003e DWH \u003c-\u003e Serving \u003c-\u003e Consumption \u003c-\u003e Ops","description":"Aturan berpasangan lintas-pipeline: disiplin Data Quality, Governance \u0026 PII, Data Contract, serta Data Lineage.","guideFile":null,"specFile":null,"groups":[{"key":"bridge/quality","domain":"bridge","group":"quality","title":"Disiplin Data Quality \u0026 Testing","description":"Kedalaman uji data, freshness, anomaly detection, dan rekonsiliasi lintas-pipeline.","multiple":false,"modules":[{"id":"bridges/quality/dq-light","domain":"bridge","group":"quality","title":"Data Quality Light (MVP)","description":"Disiplin kualitas data ringan untuk MVP: smoke check di Ingestion, not_null \u0026 unique primary key di Warehouse, cek row count Serving, dan gate dasar di Orchestration \u0026 CI.","order":10,"provides":[],"requires":[],"conflicts":["bridges/quality/dq-standard","bridges/quality/dq-strict"],"auto_include":[]},{"id":"bridges/quality/dq-standard","domain":"bridge","group":"quality","title":"Data Quality Standard (Produksi)","description":"Disiplin kualitas data standar produksi: validasi skema di Ingestion, full schema + source freshness + unit test di Warehouse, rekonsiliasi count \u0026 sum di Serving, serta quality gate di Orchestration \u0026 CI.","order":11,"provides":[],"requires":[],"conflicts":["bridges/quality/dq-light","bridges/quality/dq-strict"],"auto_include":[]},{"id":"bridges/quality/dq-strict","domain":"bridge","group":"quality","title":"Data Quality Strict (Finansial \u0026 Enterprise)","description":"Disiplin kualitas data ketat: seluruh aturan dq-standard ditambah anomaly/volume drift detection, rekonsiliasi end-to-end toleransi nol finansial, dan regression check di CI.","order":12,"provides":[],"requires":[],"conflicts":["bridges/quality/dq-light","bridges/quality/dq-standard"],"auto_include":[]}]},{"key":"bridge/pii","domain":"bridge","group":"pii","title":"Governance, PII \u0026 Data Privacy","description":"Kebijakan penanganan data pribadi sensitif dari Ingestion hingga Consumption.","multiple":false,"modules":[{"id":"bridges/pii/pii-none","domain":"bridge","group":"pii","title":"PII Policy: None (Non-PII Data)","description":"Proyek tidak memproses data pribadi sensitif; tetap menegakkan prinsip least privilege dasar, pencegahan kebocoran tidak sengaja, dan verifikasi bebas PII.","order":20,"provides":[],"requires":[],"conflicts":["bridges/pii/pii-mask-at-transform","bridges/pii/pii-strip-at-ingestion"],"auto_include":[]},{"id":"bridges/pii/pii-mask-at-transform","domain":"bridge","group":"pii","title":"PII Policy: Mask / Hash at Transform","description":"PII boleh mendarat di schema raw/landing terkunci ketat, lalu wajib di-mask, salted-hash, atau tokenize di lapisan Staging/Silver sehingga tidak pernah tampil mentah di Mart, Serving, maupun Consumption.","order":21,"provides":[],"requires":[],"conflicts":["bridges/pii/pii-none","bridges/pii/pii-strip-at-ingestion"],"auto_include":[]},{"id":"bridges/pii/pii-strip-at-ingestion","domain":"bridge","group":"pii","title":"PII Policy: Strip / Hash at Ingestion (Strict Privacy)","description":"Kebijakan privasi ketat (UU PDP / finansial / healthcare): PII mentah dilarang menyentuh DWH maupun Object Storage landing; wajib di-drop, di-salted-hash, atau dienkripsi sejak gerbang Ingestion.","order":22,"provides":[],"requires":[],"conflicts":["bridges/pii/pii-none","bridges/pii/pii-mask-at-transform"],"auto_include":[]}]},{"key":"bridge/contract","domain":"bridge","group":"contract","title":"Data Contract \u0026 Schema Evolution","description":"Kontrak pragmatis di hilir atau kontrak ketat tervalidasi CI end-to-end.","multiple":false,"modules":[{"id":"bridges/contract/contract-pragmatic","domain":"bridge","group":"contract","title":"Data Contract: Pragmatic (Downstream-Focused)","description":"Fleksibel di lapisan hulu (raw/staging) namun menjaga backward compatibility disiplin pada batas Serving dan Consumption (view/OpenAPI).","order":30,"provides":[],"requires":[],"conflicts":["bridges/contract/contract-enforced"],"auto_include":[]},{"id":"bridges/contract/contract-enforced","domain":"bridge","group":"contract","title":"Data Contract: Enforced End-to-End (CI-Gated)","description":"File kontrak eksplisit (YAML/JSON Schema/dbt Model Contracts + OpenAPI) pada setiap batas domain; perubahan breaking diblokir otomatis di CI sampai tersedia versi baru (v2) dan masa transisi.","order":31,"provides":[],"requires":[],"conflicts":["bridges/contract/contract-pragmatic"],"auto_include":[]}]},{"key":"bridge/lineage","domain":"bridge","group":"lineage","title":"Data Lineage \u0026 Catalog","description":"Lineage bawaan tool atau Data Catalog pusat (OpenLineage).","multiple":false,"modules":[{"id":"bridges/lineage/lineage-light","domain":"bridge","group":"lineage","title":"Data Lineage: Light (Tool-Native Docs)","description":"Dokumentasi dan lineage bawaan tool (dbt docs, SQLMesh, Dagster Asset Graph) dilengkapi deskripsi kolom wajib pada Mart dan Serving serta metadata owner ringkas.","order":40,"provides":[],"requires":[],"conflicts":["bridges/lineage/lineage-central-catalog"],"auto_include":[]},{"id":"bridges/lineage/lineage-central-catalog","domain":"bridge","group":"lineage","title":"Data Lineage: Central Catalog (OpenLineage / OpenMetadata / DataHub)","description":"Pengiriman lineage end-to-end otomatis (Ingestion -\u003e DWH -\u003e Serving -\u003e Consumption) ke Data Catalog pusat berbasis OpenLineage beserta data owner dan klasifikasi sensitivitas.","order":41,"provides":[],"requires":[],"conflicts":["bridges/lineage/lineage-light"],"auto_include":[]}]}]},{"index":"07","domain":"git","label":"Git \u0026 CI/CD","hint":"GIT_GUIDE.md","description":"Branching, skala tim/CODEOWNERS, strategi versioning, \u0026 mode Data CI (tanpa file SPEC).","guideFile":"GIT_GUIDE.md","specFile":null,"groups":[{"key":"git/branching","domain":"git","group":"branching","title":"Strategi Branching","description":"Alur branch pengembangan hingga rilis produksi.","multiple":false,"modules":[{"id":"git/branching/main-staging","domain":"git","group":"branching","title":"Branching Strategy: Main + Staging","description":"Model dua branch jangka panjang (main untuk produksi dan staging untuk integrasi/verifikasi pipeline pra-rilis) dengan feature branch pendek.","order":10,"provides":[],"requires":[],"conflicts":["git/branching/trunk-main"],"auto_include":[]},{"id":"git/branching/trunk-main","domain":"git","group":"branching","title":"Branching Strategy: Trunk-Based (Main + Short Feature Branches)","description":"Alur ramping berbasis satu branch utama (main) dengan feature branch berumur pendek, squash merge, dan CI ketat sebelum masuk main.","order":11,"provides":[],"requires":[],"conflicts":["git/branching/main-staging"],"auto_include":[]}]},{"key":"git/team","domain":"git","group":"team","title":"Skala Tim \u0026 Alur PR","description":"Solo ringan atau multi-role dengan CODEOWNERS lintas DE/AE/Consumer.","multiple":false,"modules":[{"id":"git/team/solo","domain":"git","group":"team","title":"Skala Tim: Solo / Lean Self-Review","description":"Alur PR ringan tanpa CODEOWNERS kompleks untuk pengembang solo, tetap mengandalkan checklist self-review dan otomatisasi CI penuh sebagai pengaman.","order":20,"provides":[],"requires":[],"conflicts":["git/team/multi-role"],"auto_include":[]},{"id":"git/team/multi-role","domain":"git","group":"team","title":"Skala Tim: Multi-Role \u0026 CODEOWNERS","description":"Tata kelola PR lintas peran (Data Engineer, Analytics Engineer, Consumer/Backend/BI, Platform Ops) dengan file .github/CODEOWNERS dan persetujuan wajib per batas domain.","order":21,"provides":[],"requires":[],"conflicts":["git/team/solo"],"auto_include":[]}]},{"key":"git/versioning","domain":"git","group":"versioning","title":"Strategi Tag Versioning","description":"Tag tunggal monorepo atau scoped per micro-app/unit.","multiple":false,"modules":[{"id":"git/versioning/unified","domain":"git","group":"versioning","title":"Strategi Versioning: Unified Monorepo SemVer","description":"Satu versi SemVer tunggal untuk seluruh monorepo (vX.Y.Z) beserta aturan bump Major/Minor/Patch dan sinkronisasi tag Docker/rilis.","order":30,"provides":[],"requires":[],"conflicts":["git/versioning/scoped"],"auto_include":[]},{"id":"git/versioning/scoped","domain":"git","group":"versioning","title":"Strategi Versioning: Scoped Per-Unit / Micro-App","description":"Versi SemVer independen per unit deploy (ingestor, warehouse, serving, api) agar rilis dan rollback tiap komponen tidak saling memaksa rebuild menyeluruh.","order":31,"provides":[],"requires":[],"conflicts":["git/versioning/unified"],"auto_include":[]}]},{"key":"git/data-ci","domain":"git","group":"data-ci","title":"Strategi Data CI di Pull Request","description":"Static lint + unit test lokal atau Slim CI / ephemeral PR schema.","multiple":false,"modules":[{"id":"git/data-ci/ci-static-unit","domain":"git","group":"data-ci","title":"Data CI Mode: Static Analysis \u0026 Local Unit Tests","description":"Pipeline CI cepat dan hemat biaya tanpa koneksi ke DWH cloud/staging: menjalankan lint Python/SQL, parse/compile transformasi, DAG integrity, dan unit test lokal/DuckDB.","order":40,"provides":[],"requires":[],"conflicts":["git/data-ci/ci-ephemeral-slim"],"auto_include":[]},{"id":"git/data-ci/ci-ephemeral-slim","domain":"git","group":"data-ci","title":"Data CI Mode: Ephemeral Schema \u0026 Slim CI","description":"Validasi PR menggunakan Slim CI (state:modified+) pada schema sementara pr_\u003cnum\u003e di DWH Staging dengan kredensial terisolasi dan pembersihan otomatis saat PR ditutup.","order":41,"provides":[],"requires":[],"conflicts":["git/data-ci/ci-static-unit"],"auto_include":[]}]}]},{"index":"08","domain":"ops","label":"Infra \u0026 Ops","hint":"OPS_GUIDE.md","description":"Topologi hosting VPS/Cloud/K8s, manajemen secret, observability, \u0026 guardrail biaya/storage (tanpa file SPEC).","guideFile":"OPS_GUIDE.md","specFile":null,"groups":[{"key":"ops/hosting","domain":"ops","group":"hosting","title":"Topologi Infrastruktur \u0026 Hosting","description":"VPS Docker Compose, Cloud Managed Hybrid, atau Kubernetes Cluster.","multiple":false,"modules":[{"id":"ops/hosting/vps-docker-compose","domain":"ops","group":"hosting","title":"Infra Hosting: VPS + Docker Compose","description":"Operasional platform data pada satu atau beberapa VPS menggunakan Docker Compose, reverse proxy Caddy/Nginx ber-TLS, firewall UFW/private network, dan volume persisten terkelola.","order":10,"provides":[],"requires":[],"conflicts":["ops/hosting/cloud-managed-hybrid","ops/hosting/kubernetes-cluster"],"auto_include":[]},{"id":"ops/hosting/cloud-managed-hybrid","domain":"ops","group":"hosting","title":"Infra Hosting: Cloud Managed / Hybrid","description":"Operasional berbasis layanan Cloud Managed (DWH serverless, Object Storage, Cloud Run/ECS Jobs, Managed DB/Orchestrator) dengan Infrastructure as Code dan IAM least privilege.","order":11,"provides":[],"requires":[],"conflicts":["ops/hosting/vps-docker-compose","ops/hosting/kubernetes-cluster"],"auto_include":[]},{"id":"ops/hosting/kubernetes-cluster","domain":"ops","group":"hosting","title":"Infra Hosting: Kubernetes Cluster","description":"Operasional platform data di Kubernetes dengan Helm/Kustomize GitOps, isolasi namespace, ResourceQuota, NetworkPolicy, Workload Identity, dan node pool terpisah.","order":12,"provides":[],"requires":[],"conflicts":["ops/hosting/vps-docker-compose","ops/hosting/cloud-managed-hybrid"],"auto_include":[]}]},{"key":"ops/secrets","domain":"ops","group":"secrets","title":"Manajemen Secret","description":"Pengelolaan kredensial sumber, DWH, Serving, dan PII salt per environment.","multiple":false,"modules":[{"id":"ops/secrets/env-vps","domain":"ops","group":"secrets","title":"Manajemen Secret: .env Terkunci \u0026 GitHub Secrets (VPS)","description":"Pengelolaan rahasia pragmatis untuk VPS: template .env.example di Git, GitHub Environment Secrets untuk CI/CD, serta file .env.prod chmod 600 atau Docker Secrets di server.","order":20,"provides":[],"requires":[],"conflicts":["ops/secrets/cloud-secret-manager","ops/secrets/vault-infisical"],"auto_include":[]},{"id":"ops/secrets/cloud-secret-manager","domain":"ops","group":"secrets","title":"Manajemen Secret: Cloud Secret Manager","description":"Pengelolaan rahasia terpusat melalui GCP Secret Manager, AWS Secrets Manager, atau Azure Key Vault dengan akses berbasis IAM, versioning, audit log, dan rotasi.","order":21,"provides":[],"requires":[],"conflicts":["ops/secrets/env-vps","ops/secrets/vault-infisical"],"auto_include":[]},{"id":"ops/secrets/vault-infisical","domain":"ops","group":"secrets","title":"Manajemen Secret: Vault / Infisical / Doppler","description":"Pengelolaan secret cloud-agnostic berbasis HashiCorp Vault, Infisical, atau Doppler dengan machine identity, secret injection per environment, dan audit trail terpusat.","order":22,"provides":[],"requires":[],"conflicts":["ops/secrets/env-vps","ops/secrets/cloud-secret-manager"],"auto_include":[]}]},{"key":"ops/observability","domain":"ops","group":"observability","title":"Observability \u0026 Monitoring Pipeline","description":"Structured logs + webhook atau stack metrik Prometheus/Grafana.","multiple":false,"modules":[{"id":"ops/observability/logs-and-webhook","domain":"ops","group":"observability","title":"Observability: Structured JSON Logs \u0026 Alert Webhook","description":"Observability ringan berbasis structured JSON logs dengan correlation ID, log rotation host, healthcheck dasar, dan notifikasi webhook Slack/Telegram/Email.","order":30,"provides":[],"requires":[],"conflicts":["ops/observability/metrics-and-tracing"],"auto_include":[]},{"id":"ops/observability/metrics-and-tracing","domain":"ops","group":"observability","title":"Observability: Metrics, Dashboards \u0026 Tracing (Prometheus / Grafana / Loki / Sentry)","description":"Stack observability penuh untuk memantau metrik pipeline, antrean worker, kesehatan host/DB (CPU/RAM/disk/WAL), kesegaran data, pertumbuhan tabel, serta error tracking.","order":31,"provides":[],"requires":[],"conflicts":["ops/observability/logs-and-webhook"],"auto_include":[]}]},{"key":"ops/cost","domain":"ops","group":"cost","title":"Disiplin Biaya \u0026 Storage Lifecycle","description":"Guard resource/disk VPS atau FinOps biaya query/storage cloud.","multiple":false,"modules":[{"id":"ops/cost/cost-vps-resource","domain":"ops","group":"cost","title":"Guardrail Biaya \u0026 Resource: VPS Resource \u0026 Storage Lifecycle","description":"Pengendalian kapasitas VPS (batas RAM/CPU container, disk alert, rotasi partisi/log, VACUUM/compaction terjadwal, dan lifecycle Object Storage lokal) agar stabil tanpa upgrade boros.","order":40,"provides":[],"requires":[],"conflicts":["ops/cost/cost-cloud-finops"],"auto_include":[]},{"id":"ops/cost/cost-cloud-finops","domain":"ops","group":"cost","title":"Guardrail Biaya \u0026 Storage Lifecycle: Cloud FinOps","description":"Disiplin FinOps cloud untuk mencegah tagihan membengkak: guardrail query (maximum_bytes_billed, auto-suspend), lifecycle tiering Object Storage, query tagging, dan budget alert.","order":41,"provides":[],"requires":[],"conflicts":["ops/cost/cost-vps-resource"],"auto_include":[]}]}]}],"allModules":[{"id":"bridges/conventions/_core","domain":"bridge","group":"_core","title":"Konvensi Data Lintas-Domain (Waktu, Uang, Metadata, Null)","description":"Standar seragam lintas Ingestion, Warehouse, Serving, Consumption, dan Orchestration untuk penyimpanan UTC, tipe uang bebas float, kolom metadata underscore, dan semantik NULL.","order":0,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"bridges/quality/dq-light","domain":"bridge","group":"quality","title":"Data Quality Light (MVP)","description":"Disiplin kualitas data ringan untuk MVP: smoke check di Ingestion, not_null \u0026 unique primary key di Warehouse, cek row count Serving, dan gate dasar di Orchestration \u0026 CI.","order":10,"provides":[],"requires":[],"conflicts":["bridges/quality/dq-standard","bridges/quality/dq-strict"],"auto_include":[]},{"id":"bridges/quality/dq-standard","domain":"bridge","group":"quality","title":"Data Quality Standard (Produksi)","description":"Disiplin kualitas data standar produksi: validasi skema di Ingestion, full schema + source freshness + unit test di Warehouse, rekonsiliasi count \u0026 sum di Serving, serta quality gate di Orchestration \u0026 CI.","order":11,"provides":[],"requires":[],"conflicts":["bridges/quality/dq-light","bridges/quality/dq-strict"],"auto_include":[]},{"id":"bridges/quality/dq-strict","domain":"bridge","group":"quality","title":"Data Quality Strict (Finansial \u0026 Enterprise)","description":"Disiplin kualitas data ketat: seluruh aturan dq-standard ditambah anomaly/volume drift detection, rekonsiliasi end-to-end toleransi nol finansial, dan regression check di CI.","order":12,"provides":[],"requires":[],"conflicts":["bridges/quality/dq-light","bridges/quality/dq-standard"],"auto_include":[]},{"id":"bridges/pii/pii-none","domain":"bridge","group":"pii","title":"PII Policy: None (Non-PII Data)","description":"Proyek tidak memproses data pribadi sensitif; tetap menegakkan prinsip least privilege dasar, pencegahan kebocoran tidak sengaja, dan verifikasi bebas PII.","order":20,"provides":[],"requires":[],"conflicts":["bridges/pii/pii-mask-at-transform","bridges/pii/pii-strip-at-ingestion"],"auto_include":[]},{"id":"bridges/pii/pii-mask-at-transform","domain":"bridge","group":"pii","title":"PII Policy: Mask / Hash at Transform","description":"PII boleh mendarat di schema raw/landing terkunci ketat, lalu wajib di-mask, salted-hash, atau tokenize di lapisan Staging/Silver sehingga tidak pernah tampil mentah di Mart, Serving, maupun Consumption.","order":21,"provides":[],"requires":[],"conflicts":["bridges/pii/pii-none","bridges/pii/pii-strip-at-ingestion"],"auto_include":[]},{"id":"bridges/pii/pii-strip-at-ingestion","domain":"bridge","group":"pii","title":"PII Policy: Strip / Hash at Ingestion (Strict Privacy)","description":"Kebijakan privasi ketat (UU PDP / finansial / healthcare): PII mentah dilarang menyentuh DWH maupun Object Storage landing; wajib di-drop, di-salted-hash, atau dienkripsi sejak gerbang Ingestion.","order":22,"provides":[],"requires":[],"conflicts":["bridges/pii/pii-none","bridges/pii/pii-mask-at-transform"],"auto_include":[]},{"id":"bridges/contract/contract-pragmatic","domain":"bridge","group":"contract","title":"Data Contract: Pragmatic (Downstream-Focused)","description":"Fleksibel di lapisan hulu (raw/staging) namun menjaga backward compatibility disiplin pada batas Serving dan Consumption (view/OpenAPI).","order":30,"provides":[],"requires":[],"conflicts":["bridges/contract/contract-enforced"],"auto_include":[]},{"id":"bridges/contract/contract-enforced","domain":"bridge","group":"contract","title":"Data Contract: Enforced End-to-End (CI-Gated)","description":"File kontrak eksplisit (YAML/JSON Schema/dbt Model Contracts + OpenAPI) pada setiap batas domain; perubahan breaking diblokir otomatis di CI sampai tersedia versi baru (v2) dan masa transisi.","order":31,"provides":[],"requires":[],"conflicts":["bridges/contract/contract-pragmatic"],"auto_include":[]},{"id":"bridges/lineage/lineage-light","domain":"bridge","group":"lineage","title":"Data Lineage: Light (Tool-Native Docs)","description":"Dokumentasi dan lineage bawaan tool (dbt docs, SQLMesh, Dagster Asset Graph) dilengkapi deskripsi kolom wajib pada Mart dan Serving serta metadata owner ringkas.","order":40,"provides":[],"requires":[],"conflicts":["bridges/lineage/lineage-central-catalog"],"auto_include":[]},{"id":"bridges/lineage/lineage-central-catalog","domain":"bridge","group":"lineage","title":"Data Lineage: Central Catalog (OpenLineage / OpenMetadata / DataHub)","description":"Pengiriman lineage end-to-end otomatis (Ingestion -\u003e DWH -\u003e Serving -\u003e Consumption) ke Data Catalog pusat berbasis OpenLineage beserta data owner dan klasifikasi sensitivitas.","order":41,"provides":[],"requires":[],"conflicts":["bridges/lineage/lineage-light"],"auto_include":[]},{"id":"consumption/_core","domain":"consumption","group":"_core","title":"Standar Inti Consumption Layer (App \u0026 BI)","description":"Aturan wajib zero direct staging access, Data Contract \u0026 expand-contract versioning, guardrail query/API (statement_timeout, pooling, pagination), transparansi freshness, dan isolasi jaringan privat/TLS.","order":0,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/access/direct-db-view","domain":"consumption","group":"access","title":"Direct Read-Only DB View Access","description":"Akses langsung read-only ke Serving DB melalui curated schema/view (serving.*/bi.*) dengan dedicated role, batas timeout/koneksi, dan isolasi jaringan privat.","order":10,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/access/data-api-openapi","domain":"consumption","group":"access","title":"Backend Data API (OpenAPI Contract-First)","description":"Layanan Backend Data API (Go/FastAPI/Node) berbasis kontrak OpenAPI agar Serving DB tidak pernah terekspos langsung ke klien, lengkap dengan auth, validasi, pagination, rate-limit, CI contract check, dan reverse proxy.","order":11,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/isolation/per-consumer-role","domain":"consumption","group":"isolation","title":"Isolasi Akses Per-Consumer Role","description":"Pemisahan kredensial, hak SELECT, statement_timeout, dan batas koneksi per kelas konsumen (app_reader, bi_reader, analyst_reader) sesuai prinsip least-privilege.","order":20,"provides":[],"requires":[],"conflicts":["consumption/isolation/tenant-rls-isolated"],"auto_include":[]},{"id":"consumption/isolation/tenant-rls-isolated","domain":"consumption","group":"isolation","title":"Isolasi Akses Multi-Tenant (RLS \u0026 Signed Context)","description":"Isolasi baris ketat berbasis tenant_id menggunakan PostgreSQL Row-Level Security (RLS) dan/atau signed tenant context (JWT) di Data API untuk proyek multi-tenant.","order":21,"provides":[],"requires":[],"conflicts":["consumption/isolation/per-consumer-role","warehouse/tenancy/single-tenant"],"auto_include":[]},{"id":"consumption/targets/bi-self-hosted","domain":"consumption","group":"targets","title":"BI Tools Self-Hosted (Metabase / Superset / Grafana)","description":"Standar integrasi, performa query, caching, manajemen definisi dashboard, dan operasional keamanan untuk BI Tools self-hosted di jaringan privat.","order":30,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/targets/bi-cloud-enterprise","domain":"consumption","group":"targets","title":"BI Tools Cloud / Enterprise (Looker Studio / Power BI / Tableau)","description":"Standar integrasi BI Cloud/Enterprise mencakup penyelarasan jadwal refresh/extract dengan jadwal push Serving, konektivitas aman (gateway/private link/service account), dan optimasi biaya query.","order":31,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/targets/web-mobile-app","domain":"consumption","group":"targets","title":"Web \u0026 Mobile Application Consumer","description":"Standar konsumsi data Serving oleh aplikasi Web/Mobile mencakup budget latensi, pagination, degradasi elegan saat data stale/maintenance, konsistensi format uang/waktu, dan perlindungan trafik tinggi.","order":32,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/targets/adhoc-analyst","domain":"consumption","group":"targets","title":"Ad-Hoc Analyst \u0026 Data Science Consumer","description":"Standar akses eksplorasi analis/data scientist dengan isolasi ketat (analyst_reader), guardrail memori/timeout/biaya, larangan akses PII mentah, dan alur promosi query berulang ke mart DWH.","order":33,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/addons/semantic-metric-layer","domain":"consumption","group":"addons","title":"Semantic \u0026 Metric Layer","description":"Lapisan definisi metrik tunggal (Cube, dbt Semantic Layer, atau Metric Catalog terversi) di atas Serving/DWH untuk mencegah metric drift lintas BI Tools, Data API, dan analis.","order":40,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/addons/embedded-analytics","domain":"consumption","group":"addons","title":"Embedded Analytics (Dashboard \u0026 Chart Tertanam)","description":"Standar keamanan, signed token/JWT berumur pendek, locked tenant filter server-side, isolasi performa, dan proteksi iframe/SDK untuk dashboard analitik yang tertanam di aplikasi web.","order":41,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"consumption/addons/file-feed-export","domain":"consumption","group":"addons","title":"Scheduled \u0026 On-Demand File Feed Export","description":"Standar pengiriman dan unduhan data massal dalam format CSV, Excel, atau Parquet via presigned URL berdurasi singkat, SFTP, atau asynchronous export job yang aman anti-OOM dan anti-CSV injection.","order":42,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"git/_core","domain":"git","group":"_core","title":"Standar Inti Git \u0026 CI/CD Data Engineering","description":"Struktur monorepo DE, anti-data-in-Git, Conventional Commits bottom-up, CI path-based, dan aturan gating eksplisit AI coding agent.","order":0,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"git/branching/main-staging","domain":"git","group":"branching","title":"Branching Strategy: Main + Staging","description":"Model dua branch jangka panjang (main untuk produksi dan staging untuk integrasi/verifikasi pipeline pra-rilis) dengan feature branch pendek.","order":10,"provides":[],"requires":[],"conflicts":["git/branching/trunk-main"],"auto_include":[]},{"id":"git/branching/trunk-main","domain":"git","group":"branching","title":"Branching Strategy: Trunk-Based (Main + Short Feature Branches)","description":"Alur ramping berbasis satu branch utama (main) dengan feature branch berumur pendek, squash merge, dan CI ketat sebelum masuk main.","order":11,"provides":[],"requires":[],"conflicts":["git/branching/main-staging"],"auto_include":[]},{"id":"git/team/solo","domain":"git","group":"team","title":"Skala Tim: Solo / Lean Self-Review","description":"Alur PR ringan tanpa CODEOWNERS kompleks untuk pengembang solo, tetap mengandalkan checklist self-review dan otomatisasi CI penuh sebagai pengaman.","order":20,"provides":[],"requires":[],"conflicts":["git/team/multi-role"],"auto_include":[]},{"id":"git/team/multi-role","domain":"git","group":"team","title":"Skala Tim: Multi-Role \u0026 CODEOWNERS","description":"Tata kelola PR lintas peran (Data Engineer, Analytics Engineer, Consumer/Backend/BI, Platform Ops) dengan file .github/CODEOWNERS dan persetujuan wajib per batas domain.","order":21,"provides":[],"requires":[],"conflicts":["git/team/solo"],"auto_include":[]},{"id":"git/versioning/unified","domain":"git","group":"versioning","title":"Strategi Versioning: Unified Monorepo SemVer","description":"Satu versi SemVer tunggal untuk seluruh monorepo (vX.Y.Z) beserta aturan bump Major/Minor/Patch dan sinkronisasi tag Docker/rilis.","order":30,"provides":[],"requires":[],"conflicts":["git/versioning/scoped"],"auto_include":[]},{"id":"git/versioning/scoped","domain":"git","group":"versioning","title":"Strategi Versioning: Scoped Per-Unit / Micro-App","description":"Versi SemVer independen per unit deploy (ingestor, warehouse, serving, api) agar rilis dan rollback tiap komponen tidak saling memaksa rebuild menyeluruh.","order":31,"provides":[],"requires":[],"conflicts":["git/versioning/unified"],"auto_include":[]},{"id":"git/data-ci/ci-static-unit","domain":"git","group":"data-ci","title":"Data CI Mode: Static Analysis \u0026 Local Unit Tests","description":"Pipeline CI cepat dan hemat biaya tanpa koneksi ke DWH cloud/staging: menjalankan lint Python/SQL, parse/compile transformasi, DAG integrity, dan unit test lokal/DuckDB.","order":40,"provides":[],"requires":[],"conflicts":["git/data-ci/ci-ephemeral-slim"],"auto_include":[]},{"id":"git/data-ci/ci-ephemeral-slim","domain":"git","group":"data-ci","title":"Data CI Mode: Ephemeral Schema \u0026 Slim CI","description":"Validasi PR menggunakan Slim CI (state:modified+) pada schema sementara pr_\u003cnum\u003e di DWH Staging dengan kredensial terisolasi dan pembersihan otomatis saat PR ditutup.","order":41,"provides":[],"requires":[],"conflicts":["git/data-ci/ci-static-unit"],"auto_include":[]},{"id":"ingestion/_core","domain":"ingestion","group":"_core","title":"Ingestion Core","description":"Standar inti ingestion (raw immutable + audit metadata, idempotency, watermark, anti-OOM, retry/backoff, proteksi OLTP, logging terstruktur, dan batas multi-engine)","order":0,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/engine/python-custom","domain":"ingestion","group":"engine","title":"Python Custom Extractor","description":"Pipeline ingestion berbasis skrip Python custom (httpx, psycopg/sqlalchemy, polars/pyarrow) dengan struktur bersih, typing ketat, dan streaming anti-OOM","order":10,"provides":["ingest:python","ingest:code"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/engine/dlt","domain":"ingestion","group":"engine","title":"dlt (data load tool)","description":"Pipeline Extract-Load menggunakan library Python dlt dengan pengelolaan state/watermark, write disposition idempoten, dan kontrol skema eksplisit","order":11,"provides":["ingest:python","ingest:code"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/engine/sql-native-load","domain":"ingestion","group":"engine","title":"SQL / CLI Native Load","description":"Transfer data bulk berkecepatan tinggi berbasis SQL/CLI native (COPY, bq load, DuckDB, Sling) dengan staging table, transaksi atomik, dan proteksi sumber","order":12,"provides":["ingest:sql-cli"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/engine/airbyte","domain":"ingestion","group":"engine","title":"Airbyte","description":"Integrasi konektor Airbyte (Self-Hosted atau Cloud) dengan konfigurasi declaratif/IaC, sync mode idempoten, dan tata kelola operasional","order":13,"provides":["ingest:platform","ingest:cdc-capable"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/engine/cdc-engine","domain":"ingestion","group":"engine","title":"CDC Engine (WAL / Binlog)","description":"Change Data Capture berbasis log transaksi database (Debezium, Postgres Logical Replication, PeerDB, Cloud CDC) beserta proteksi ketat WAL/replication slot","order":14,"provides":["ingest:cdc-capable"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/engine/pyspark","domain":"ingestion","group":"engine","title":"PySpark / Apache Spark","description":"Ingestion terdistribusi skala besar berbasis PySpark dengan explicit schema, partisi JDBC/file terukur, anti-collect, dan tuning resource cluster","order":15,"provides":["ingest:spark","ingest:code"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/topology/single-app","domain":"ingestion","group":"topology","title":"Single App / Monolith Runner","description":"Satu aplikasi \u0026 satu container runner yang mengeksekusi seluruh sumber ingestion dalam alur seragam untuk proyek ringan atau MVP","order":20,"provides":[],"requires":[],"conflicts":["ingestion/topology/modular-monolith","ingestion/topology/isolated-extractors","ingestion/cadence/multi-cadence"],"auto_include":[]},{"id":"ingestion/topology/modular-monolith","domain":"ingestion","group":"topology","title":"Modular Monolith (Plugin App)","description":"Satu image/aplikasi ingestion dengan isolasi ketat per modul sumber, kontrak seragam, larangan cross-import, dan CLI dispatch per resource group","order":21,"provides":["ingest:per-resource-dispatch"],"requires":[],"conflicts":["ingestion/topology/single-app","ingestion/topology/isolated-extractors"],"auto_include":[]},{"id":"ingestion/topology/isolated-extractors","domain":"ingestion","group":"topology","title":"Isolated Per-Source / Per-Group Extractors","description":"Micro-app \u0026 container terpisah per sumber atau kelompok jadwal dengan Dockerfile, dependency, dan resource limit independen yang dikoordinasi 1 Orchestrator","order":22,"provides":["ingest:per-resource-dispatch"],"requires":[],"conflicts":["ingestion/topology/single-app","ingestion/topology/modular-monolith"],"auto_include":[]},{"id":"ingestion/cadence/uniform-cadence","domain":"ingestion","group":"cadence","title":"Uniform Cadence (Jadwal Seragam)","description":"Seluruh sumber dan entitas ingestion ditarik pada satu ritme jadwal seragam dengan urutan deterministik dan satu batas SLA","order":30,"provides":[],"requires":[],"conflicts":["ingestion/cadence/multi-cadence"],"auto_include":[]},{"id":"ingestion/cadence/multi-cadence","domain":"ingestion","group":"cadence","title":"Multi-Cadence (Jadwal per Modul / Endpoint Group)","description":"Jadwal, watermark, dan isolasi kegagalan independen per kelompok endpoint (termasuk dalam satu sumber) dengan shared auth lock dan shared rate-limit pool","order":31,"provides":[],"requires":["ingest:per-resource-dispatch"],"conflicts":["ingestion/cadence/uniform-cadence","ingestion/topology/single-app"],"auto_include":[]},{"id":"ingestion/sources/oltp-db","domain":"ingestion","group":"sources","title":"Database OLTP (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB)","description":"Aturan penarikan aman dari database operasional/OLTP dengan read-replica, keyset pagination, proteksi transaksi panjang, dan handling delete","order":40,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/sources/rest-graphql-api","domain":"ingestion","group":"sources","title":"REST / GraphQL API","description":"Standar penarikan API eksternal termasuk cursor pagination, autentikasi aman, rate-limit, serta pola parent-child / detail fan-out yang tahan kegagalan","order":41,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/sources/file-object-storage","domain":"ingestion","group":"sources","title":"File \u0026 Object Storage (CSV, Excel, JSON/NDJSON, Parquet)","description":"Penarikan berkas dari S3/GCS/MinIO, SFTP, atau direktori lokal dengan file manifest/checksum anti-duplikat, streaming parsing, dan proteksi tipe data","order":42,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/sources/event-stream","domain":"ingestion","group":"sources","title":"Event \u0026 Message Stream (Kafka, Redpanda, RabbitMQ, Pub/Sub)","description":"Konsumsi event stream ke raw/landing secara at-least-once yang idempoten dengan commit offset manual setelah tulis sukses, micro-batching, dan DLQ","order":43,"provides":["source:event-stream"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/sources/spreadsheet-saas","domain":"ingestion","group":"sources","title":"Spreadsheet \u0026 SaaS (Google Sheets, Airtable, ERP/CRM)","description":"Penarikan data manual/semi-terstruktur dari spreadsheet dan SaaS dengan kontrak header ketat, normalisasi tipe defensif, dan proteksi terhadap edit manusia","order":44,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/pattern/full-refresh","domain":"ingestion","group":"pattern","title":"Full Refresh / Snapshot","description":"Pola tarik penuh atau snapshot periodik dengan atomic swap, pengaman anti-empty-overwrite, dan batas kelayakan volume","order":50,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/pattern/incremental-batch","domain":"ingestion","group":"pattern","title":"Incremental Batch (Watermark / Cursor / Partition)","description":"Penarikan bertahap berbasis watermark timestamp, cursor ID, atau partisi tanggal dengan safety overlap, inklusivitas batas waktu, dan dukungan backfill aman","order":51,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/pattern/sliding-window-resync","domain":"ingestion","group":"pattern","title":"Sliding-Window / Delayed Re-sync (H-N Hari)","description":"Pola tarik ulang mundur H-N hari untuk data yang lambat final (settlement, finance, rekonsiliasi, atribusi iklan) secara idempoten tanpa duplikasi","order":52,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/pattern/cdc","domain":"ingestion","group":"pattern","title":"CDC (Change Data Capture)","description":"Pola penarikan event perubahan baris (INSERT/UPDATE/DELETE) dari log transaksi dengan pengurutan deterministik, penanganan delete/tombstone, dan rekonsiliasi berkala","order":53,"provides":[],"requires":["ingest:cdc-capable"],"conflicts":[],"auto_include":[]},{"id":"ingestion/pattern/streaming-webhook","domain":"ingestion","group":"pattern","title":"Streaming / Webhook + Batch Reconciliation","description":"Penerimaan event real-time \u0026 webhook eksternal dengan verifikasi signature, fast-ack, idempotency key, dan batch reconciliation periodik untuk menjamin kelengkapan data","order":54,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ingestion/landing/direct-dwh-raw","domain":"ingestion","group":"landing","title":"Direct DWH Raw Schema","description":"Pendaratan data langsung ke schema raw.* di dalam DWH dengan isolasi hak akses, staging sementara, dan bulk load terukur tanpa object storage terpisah","order":60,"provides":[],"requires":[],"conflicts":["ingestion/landing/object-storage-landing"],"auto_include":[]},{"id":"ingestion/landing/object-storage-landing","domain":"ingestion","group":"landing","title":"Object Storage Landing Zone (S3 / GCS / MinIO)","description":"Pendaratan data sebagai file immutable (Parquet/NDJSON) berpartisi Hive di Object Storage sebelum dimuat atau dibaca oleh DWH/Lakehouse","order":61,"provides":["landing:object-storage"],"requires":[],"conflicts":["ingestion/landing/direct-dwh-raw"],"auto_include":[]},{"id":"ingestion/schema-drift/strict-fail-fast","domain":"ingestion","group":"schema-drift","title":"Strict Fail-Fast Schema Policy","description":"Kebijakan skema ketat yang langsung menggagalkan job dan memicu alert ketika kolom berubah tipe, bertambah tak terduga, atau hilang","order":70,"provides":[],"requires":[],"conflicts":["ingestion/schema-drift/auto-evolve","ingestion/schema-drift/raw-json-envelope"],"auto_include":[]},{"id":"ingestion/schema-drift/auto-evolve","domain":"ingestion","group":"schema-drift","title":"Auto-Evolve Schema Policy","description":"Kebijakan evolusi skema otomatis yang menambahkan kolom baru dengan warning dan mengisi NULL pada kolom hilang, namun tetap memblokir perubahan tipe breaking","order":71,"provides":[],"requires":[],"conflicts":["ingestion/schema-drift/strict-fail-fast","ingestion/schema-drift/raw-json-envelope"],"auto_include":[]},{"id":"ingestion/schema-drift/raw-json-envelope","domain":"ingestion","group":"schema-drift","title":"Raw JSON Envelope (Schema-on-Read)","description":"Penyimpanan payload sumber mentah utuh di dalam kolom JSON/JSONB/VARIANT disertai metadata kunci dan audit, lalu di-parse dan divalidasi di DWH","order":72,"provides":[],"requires":[],"conflicts":["ingestion/schema-drift/strict-fail-fast","ingestion/schema-drift/auto-evolve"],"auto_include":[]},{"id":"ingestion/bad-records/fail-all","domain":"ingestion","group":"bad-records","title":"Fail-All (Zero Partial Corrupt Data)","description":"Kebijakan ketat di mana satu baris cacat membatalkan seluruh batch secara atomik untuk menjamin integritas penuh pada data transaksi atau keuangan","order":80,"provides":[],"requires":[],"conflicts":["ingestion/bad-records/quarantine-dlq"],"auto_include":[]},{"id":"ingestion/bad-records/quarantine-dlq","domain":"ingestion","group":"bad-records","title":"Quarantine / Dead-Letter Queue (DLQ)","description":"Pemisahan baris cacat ke tabel atau folder _quarantine beserta alasan error sambil tetap memuat baris valid, dilengkapi batas ambang kegagalan dan alur replay","order":81,"provides":[],"requires":[],"conflicts":["ingestion/bad-records/fail-all"],"auto_include":[]},{"id":"ops/_core","domain":"ops","group":"_core","title":"Standar Inti Infra \u0026 Operasional Data Engineering","description":"Isolasi environment dev/staging/prod, Docker \u0026 resource hygiene, isolasi jaringan database/UI, aturan secret universal, serta backup \u0026 disaster recovery.","order":0,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"ops/hosting/vps-docker-compose","domain":"ops","group":"hosting","title":"Infra Hosting: VPS + Docker Compose","description":"Operasional platform data pada satu atau beberapa VPS menggunakan Docker Compose, reverse proxy Caddy/Nginx ber-TLS, firewall UFW/private network, dan volume persisten terkelola.","order":10,"provides":[],"requires":[],"conflicts":["ops/hosting/cloud-managed-hybrid","ops/hosting/kubernetes-cluster"],"auto_include":[]},{"id":"ops/hosting/cloud-managed-hybrid","domain":"ops","group":"hosting","title":"Infra Hosting: Cloud Managed / Hybrid","description":"Operasional berbasis layanan Cloud Managed (DWH serverless, Object Storage, Cloud Run/ECS Jobs, Managed DB/Orchestrator) dengan Infrastructure as Code dan IAM least privilege.","order":11,"provides":[],"requires":[],"conflicts":["ops/hosting/vps-docker-compose","ops/hosting/kubernetes-cluster"],"auto_include":[]},{"id":"ops/hosting/kubernetes-cluster","domain":"ops","group":"hosting","title":"Infra Hosting: Kubernetes Cluster","description":"Operasional platform data di Kubernetes dengan Helm/Kustomize GitOps, isolasi namespace, ResourceQuota, NetworkPolicy, Workload Identity, dan node pool terpisah.","order":12,"provides":[],"requires":[],"conflicts":["ops/hosting/vps-docker-compose","ops/hosting/cloud-managed-hybrid"],"auto_include":[]},{"id":"ops/secrets/env-vps","domain":"ops","group":"secrets","title":"Manajemen Secret: .env Terkunci \u0026 GitHub Secrets (VPS)","description":"Pengelolaan rahasia pragmatis untuk VPS: template .env.example di Git, GitHub Environment Secrets untuk CI/CD, serta file .env.prod chmod 600 atau Docker Secrets di server.","order":20,"provides":[],"requires":[],"conflicts":["ops/secrets/cloud-secret-manager","ops/secrets/vault-infisical"],"auto_include":[]},{"id":"ops/secrets/cloud-secret-manager","domain":"ops","group":"secrets","title":"Manajemen Secret: Cloud Secret Manager","description":"Pengelolaan rahasia terpusat melalui GCP Secret Manager, AWS Secrets Manager, atau Azure Key Vault dengan akses berbasis IAM, versioning, audit log, dan rotasi.","order":21,"provides":[],"requires":[],"conflicts":["ops/secrets/env-vps","ops/secrets/vault-infisical"],"auto_include":[]},{"id":"ops/secrets/vault-infisical","domain":"ops","group":"secrets","title":"Manajemen Secret: Vault / Infisical / Doppler","description":"Pengelolaan secret cloud-agnostic berbasis HashiCorp Vault, Infisical, atau Doppler dengan machine identity, secret injection per environment, dan audit trail terpusat.","order":22,"provides":[],"requires":[],"conflicts":["ops/secrets/env-vps","ops/secrets/cloud-secret-manager"],"auto_include":[]},{"id":"ops/observability/logs-and-webhook","domain":"ops","group":"observability","title":"Observability: Structured JSON Logs \u0026 Alert Webhook","description":"Observability ringan berbasis structured JSON logs dengan correlation ID, log rotation host, healthcheck dasar, dan notifikasi webhook Slack/Telegram/Email.","order":30,"provides":[],"requires":[],"conflicts":["ops/observability/metrics-and-tracing"],"auto_include":[]},{"id":"ops/observability/metrics-and-tracing","domain":"ops","group":"observability","title":"Observability: Metrics, Dashboards \u0026 Tracing (Prometheus / Grafana / Loki / Sentry)","description":"Stack observability penuh untuk memantau metrik pipeline, antrean worker, kesehatan host/DB (CPU/RAM/disk/WAL), kesegaran data, pertumbuhan tabel, serta error tracking.","order":31,"provides":[],"requires":[],"conflicts":["ops/observability/logs-and-webhook"],"auto_include":[]},{"id":"ops/cost/cost-vps-resource","domain":"ops","group":"cost","title":"Guardrail Biaya \u0026 Resource: VPS Resource \u0026 Storage Lifecycle","description":"Pengendalian kapasitas VPS (batas RAM/CPU container, disk alert, rotasi partisi/log, VACUUM/compaction terjadwal, dan lifecycle Object Storage lokal) agar stabil tanpa upgrade boros.","order":40,"provides":[],"requires":[],"conflicts":["ops/cost/cost-cloud-finops"],"auto_include":[]},{"id":"ops/cost/cost-cloud-finops","domain":"ops","group":"cost","title":"Guardrail Biaya \u0026 Storage Lifecycle: Cloud FinOps","description":"Disiplin FinOps cloud untuk mencegah tagihan membengkak: guardrail query (maximum_bytes_billed, auto-suspend), lifecycle tiering Object Storage, query tagging, dan budget alert.","order":41,"provides":[],"requires":[],"conflicts":["ops/cost/cost-vps-resource"],"auto_include":[]},{"id":"orchestration/_core","domain":"orchestration","group":"_core","title":"Standar Inti Orchestration","description":"Aturan wajib orkestrasi pipeline: deterministik window anti-now(), zero heavy parse-time work, pool \u0026 max_active_runs, timeout/smart retry, Quality Gate circuit breaker, backfill aman, dan CI DAG integrity.","order":0,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"orchestration/execution/in-process-worker","domain":"orchestration","group":"execution","title":"In-Process Worker Execution","description":"Eksekusi task compute ringan langsung di dalam proses worker orchestrator untuk stack sederhana/MVP dengan isolasi memori dan disiplin dependency.","order":10,"provides":[],"requires":[],"conflicts":["orchestration/execution/thin-orchestrator-containers","orchestration/execution/hybrid-pushdown"],"auto_include":[]},{"id":"orchestration/execution/thin-orchestrator-containers","domain":"orchestration","group":"execution","title":"Thin Orchestrator + Isolated Containers","description":"Orchestrator hanya mengatur jadwal, dependensi, retry, dan alerting; seluruh kerja berat dieksekusi pada container/pod terpisah per unit kerja.","order":11,"provides":[],"requires":[],"conflicts":["orchestration/execution/in-process-worker","orchestration/execution/hybrid-pushdown"],"auto_include":[]},{"id":"orchestration/execution/hybrid-pushdown","domain":"orchestration","group":"execution","title":"Hybrid Push-Down Execution","description":"Task kontrol dan glue ringan berjalan di worker/container, sementara beban berat didelegasikan (push-down) ke engine DWH atau platform eksternal secara asinkron.","order":12,"provides":[],"requires":[],"conflicts":["orchestration/execution/in-process-worker","orchestration/execution/thin-orchestrator-containers"],"auto_include":[]},{"id":"orchestration/model/task-based-dag","domain":"orchestration","group":"model","title":"Task-Based DAG Model","description":"Paradigma orkestrasi berbasis urutan tugas eksplisit (extract -\u003e transform -\u003e test -\u003e push_serving) dengan granularitas atomik dan batas tanggung jawab tegas.","order":20,"provides":[],"requires":[],"conflicts":["orchestration/model/asset-based"],"auto_include":[]},{"id":"orchestration/model/asset-based","domain":"orchestration","group":"model","title":"Asset-Based Orchestration Model","description":"Paradigma orkestrasi berbasis dependensi aset data (raw -\u003e mart -\u003e serving) dengan definisi materialisasi, partisi, dan freshness policy.","order":21,"provides":[],"requires":[],"conflicts":["orchestration/model/task-based-dag","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/engine/airflow","domain":"orchestration","group":"engine","title":"Apache Airflow","description":"Standar pengembangan DAG, TaskFlow API, Datasets/Assets, Connections, Pools, dan operasional metadata DB Apache Airflow.","order":30,"provides":[],"requires":[],"conflicts":["orchestration/engine/dagster","orchestration/engine/prefect","orchestration/engine/kestra","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/engine/dagster","domain":"orchestration","group":"engine","title":"Dagster","description":"Standar pengembangan Software-Defined Assets, Resources, Partitions, Asset Checks, dan operasional Daemon/Code Location Dagster.","order":31,"provides":[],"requires":[],"conflicts":["orchestration/engine/airflow","orchestration/engine/prefect","orchestration/engine/kestra","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/engine/prefect","domain":"orchestration","group":"engine","title":"Prefect","description":"Standar pengembangan Flows, Tasks, Deployments, Work Pools, Concurrency Limits, dan operasional Prefect Server/Workers.","order":32,"provides":[],"requires":[],"conflicts":["orchestration/engine/airflow","orchestration/engine/dagster","orchestration/engine/kestra","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/engine/kestra","domain":"orchestration","group":"engine","title":"Kestra","description":"Standar penulisan flow YAML deklaratif, namespace, plugin task runner, retry/timeout, dan operasional Kestra Server.","order":33,"provides":[],"requires":[],"conflicts":["orchestration/engine/airflow","orchestration/engine/dagster","orchestration/engine/prefect","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/engine/lightweight-scheduler","domain":"orchestration","group":"engine","title":"Lightweight Scheduler (Cron / Systemd / Ofelia / GitHub Actions)","description":"Penjadwalan ringan berbasis Cron, systemd timer, Ofelia, atau GitHub Actions dengan file lock anti-overlap, wrapper window deterministik, dan alerting gagal.","order":34,"provides":[],"requires":[],"conflicts":["orchestration/engine/airflow","orchestration/engine/dagster","orchestration/engine/prefect","orchestration/engine/kestra","orchestration/model/asset-based","orchestration/parallelism/dynamic-fanout-partitioned","orchestration/runtime/multi-worker-queue","orchestration/runtime/kubernetes-or-managed"],"auto_include":[]},{"id":"orchestration/trigger/scheduled-cron","domain":"orchestration","group":"trigger","title":"Scheduled Cron Trigger","description":"Pemicuan pipeline berbasis interval atau ekspresi cron terstandar dalam UTC dengan staggering jadwal dan anti-overlap.","order":40,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"orchestration/trigger/sensor-event-driven","domain":"orchestration","group":"trigger","title":"Sensor \u0026 Event-Driven Trigger","description":"Pemicuan pipeline berbasis kedatangan file, webhook, atau event eksternal dengan pola deferrable/reschedule non-blocking dan deduplikasi idempoten.","order":41,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"orchestration/trigger/asset-freshness-driven","domain":"orchestration","group":"trigger","title":"Asset \u0026 Freshness-Driven Trigger","description":"Pemicuan otomatis aset downstream berdasarkan pembaruan aset upstream yang lulus Quality Gate serta deklarasi kebijakan freshness (SLA).","order":42,"provides":[],"requires":["orchestration/model/asset-based"],"conflicts":[],"auto_include":[]},{"id":"orchestration/parallelism/sequential-simple","domain":"orchestration","group":"parallelism","title":"Sequential \u0026 Simple Batch Execution","description":"Eksekusi task secara sekuensial atau batch kecil berurutan yang aman untuk sumber dengan rate-limit ketat serta host VPS berkapasitas terbatas.","order":50,"provides":[],"requires":[],"conflicts":["orchestration/parallelism/dynamic-fanout-partitioned"],"auto_include":[]},{"id":"orchestration/parallelism/dynamic-fanout-partitioned","domain":"orchestration","group":"parallelism","title":"Dynamic Fan-Out \u0026 Partitioned Backfill","description":"Eksekusi paralel dinamis per partisi tanggal, tenant, atau sumber (dynamic task mapping / partitioned runs) dengan batas concurrency dan pool yang terkontrol.","order":51,"provides":[],"requires":[],"conflicts":["orchestration/parallelism/sequential-simple","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/sla/basic-failure-alert","domain":"orchestration","group":"sla","title":"Basic Failure Alerting","description":"Notifikasi otomatis saat task atau pipeline gagal melalui webhook Slack, Telegram, atau Email dengan konteks diagnostik ringkas dan bebas secret.","order":60,"provides":[],"requires":[],"conflicts":["orchestration/sla/sla-freshness-tiered"],"auto_include":[]},{"id":"orchestration/sla/sla-freshness-tiered","domain":"orchestration","group":"sla","title":"Tiered SLA \u0026 Freshness Alerting","description":"Pemantauan SLA jadwal, kesegaran aset (freshness miss), klasifikasi severity bertingkat (Critical vs Warning), dan deduplikasi anti-alert-fatigue.","order":61,"provides":[],"requires":[],"conflicts":["orchestration/sla/basic-failure-alert"],"auto_include":[]},{"id":"orchestration/runtime/single-node-vps","domain":"orchestration","group":"runtime","title":"Single-Node VPS Runtime","description":"Menjalankan orchestrator pada satu VPS (Docker Compose / systemd) dengan tuning paralelisme konservatif dan isolasi resource agar tidak mengganggu DWH/Serving.","order":70,"provides":[],"requires":[],"conflicts":["orchestration/runtime/multi-worker-queue","orchestration/runtime/kubernetes-or-managed"],"auto_include":[]},{"id":"orchestration/runtime/multi-worker-queue","domain":"orchestration","group":"runtime","title":"Multi-Worker Queue Runtime","description":"Eksekusi terdistribusi berbasis antrean broker (mis. CeleryExecutor + Redis atau Prefect/Dagster multi-worker) dengan routing queue per profil beban.","order":71,"provides":[],"requires":[],"conflicts":["orchestration/runtime/single-node-vps","orchestration/runtime/kubernetes-or-managed","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"orchestration/runtime/kubernetes-or-managed","domain":"orchestration","group":"runtime","title":"Kubernetes / Managed Cloud Runtime","description":"Eksekusi elastis berbasis pod dinamis (KubernetesExecutor/K8s Jobs) atau Managed Orchestrator Cloud dengan Workload Identity, pod resource spec, dan auto-cleanup.","order":72,"provides":[],"requires":[],"conflicts":["orchestration/runtime/single-node-vps","orchestration/runtime/multi-worker-queue","orchestration/engine/lightweight-scheduler"],"auto_include":[]},{"id":"serving/_core","domain":"serving","group":"_core","title":"Standar Inti Serving Layer","description":"Aturan wajib zero-downtime, quality gate non-buta, rekonsiliasi DWH-Serving, propagasi delete, instant rollback, indexing berbasis konsumen, metadata freshness, dan bulk protocol.","order":0,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/topology/dedicated-serving-db","domain":"serving","group":"topology","title":"Dedicated Serving Database","description":"Database Serving terpisah dari DWH untuk isolasi beban baca konsumen App/BI terhadap beban transformasi analitik berat.","order":10,"provides":["serving:dedicated"],"requires":[],"conflicts":["serving/topology/same-engine-serving-schema","serving/topology/multi-store-serving"],"auto_include":[]},{"id":"serving/topology/same-engine-serving-schema","domain":"serving","group":"topology","title":"Same-Engine Serving Schema","description":"Schema khusus serving atau Materialized View di dalam engine DWH yang sama dengan isolasi role, resource, dan akses konsumen ketat.","order":11,"provides":["serving:same-engine"],"requires":[],"conflicts":["serving/topology/dedicated-serving-db","serving/topology/multi-store-serving"],"auto_include":[]},{"id":"serving/topology/multi-store-serving","domain":"serving","group":"topology","title":"Multi-Store (Polyglot) Serving","description":"Distribusi hasil mart DWH ke lebih dari satu jenis Serving Store (misalnya PostgreSQL, ClickHouse, Redis, atau Object Storage) secara konsisten dan terisolasi.","order":12,"provides":["serving:dedicated","serving:multi-store"],"requires":[],"conflicts":["serving/topology/dedicated-serving-db","serving/topology/same-engine-serving-schema"],"auto_include":[]},{"id":"serving/cadence/uniform-push","domain":"serving","group":"cadence","title":"Uniform Push Cadence","description":"Seluruh tabel mart di Serving disinkronkan dalam satu gelombang seragam setelah seluruh pipeline DWH selesai dan lulus Quality Gate.","order":20,"provides":[],"requires":[],"conflicts":["serving/cadence/multi-cadence-push"],"auto_include":[]},{"id":"serving/cadence/multi-cadence-push","domain":"serving","group":"cadence","title":"Multi-Cadence Push per Consistency Group","description":"Jadwal push Serving dibedakan per kelompok tabel/mart berdasarkan SLA freshness dengan consistency group dan state push terisolasi.","order":21,"provides":[],"requires":[],"conflicts":["serving/cadence/uniform-push"],"auto_include":[]},{"id":"serving/ddl/migration-managed","domain":"serving","group":"ddl","title":"Migration-Managed Serving DDL","description":"Skema tabel, constraint, view kontrak, dan index Serving dikelola lewat file migrasi SQL berversi (goose, dbmate, Alembic, atau Flyway) di repositori Git.","order":30,"provides":[],"requires":[],"conflicts":["serving/ddl/loader-managed"],"auto_include":[]},{"id":"serving/ddl/loader-managed","domain":"serving","group":"ddl","title":"Loader-Managed Serving DDL","description":"Skrip/tool pusher membuat dan menyelaraskan struktur tabel fisik Serving secara deklaratif dari skema mart DWH dengan pagar pengaman kontrak kolom.","order":31,"provides":[],"requires":[],"conflicts":["serving/ddl/migration-managed"],"auto_include":[]},{"id":"serving/retention/full-history","domain":"serving","group":"retention","title":"Full-History Serving Retention","description":"Seluruh rentang histori dari mart DWH dipertahankan di Serving Layer dengan strategi partisi, indexing, dan kontrol pertumbuhan storage.","order":40,"provides":[],"requires":[],"conflicts":["serving/retention/rolling-hot-window"],"auto_include":[]},{"id":"serving/retention/rolling-hot-window","domain":"serving","group":"retention","title":"Rolling Hot-Window Retention","description":"Serving hanya menyimpan jendela data panas (misalnya 90 hari atau 12-24 bulan terakhir) dengan pembersihan partisi kadaluarsa otomatis, sementara histori penuh tetap di DWH.","order":41,"provides":[],"requires":[],"conflicts":["serving/retention/full-history"],"auto_include":[]},{"id":"serving/store/postgres-serving","domain":"serving","group":"store","title":"PostgreSQL Serving Store","description":"Standar skema, indexing, bulk COPY, partitioning, MV CONCURRENTLY, connection pooling, dan operasional PostgreSQL sebagai Serving Store.","order":50,"provides":["serving-store:postgres"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/store/clickhouse-serving","domain":"serving","group":"store","title":"ClickHouse Serving Store","description":"Standar engine MergeTree/AggregatingMergeTree, ORDER BY key, atomic EXCHANGE TABLES, proteksi mutasi, dan operasional ClickHouse sebagai Serving Store analitik sub-detik.","order":51,"provides":["serving-store:clickhouse"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/store/redis-valkey","domain":"serving","group":"store","title":"Redis / Valkey Serving Store","description":"Standar key-value serving sub-milidetik (lookup, leaderboard, online feature store) dengan namespacing key, TTL wajib, pipelining, atomic pointer swap, dan proteksi operasional.","order":52,"provides":["serving-store:redis"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/store/direct-dwh-serving","domain":"serving","group":"store","title":"Direct DWH Serving","description":"Menyajikan mart DWH langsung ke konsumen BI/Analytics melalui curated views/marts pada BigQuery, Snowflake, DuckDB, atau Open Lakehouse dengan guardrail biaya dan performa.","order":53,"provides":["serving-store:direct-dwh"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/store/file-object-export","domain":"serving","group":"store","title":"File / Object Storage Export Serving","description":"Menyajikan dataset matang dalam format Parquet, CSV, atau NDJSON terpartisi ke Object Storage (S3/GCS/MinIO) dengan publikasi atomik dan manifest integritas.","order":54,"provides":["serving-store:file-export"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/pusher/python-custom-loader","domain":"serving","group":"pusher","title":"Python Custom Serving Loader","description":"Skrip/service pusher Python (psycopg COPY, Polars, DuckDB, atau redis-py) yang terstruktur, streaming anti-OOM, idempoten, dengan rekonsiliasi otomatis dan structured logging.","order":60,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/pusher/sling-bulk-cli","domain":"serving","group":"pusher","title":"Sling / Bulk CLI Pusher","description":"Transfer bulk berkecepatan tinggi DWH ke Serving menggunakan Sling atau bulk CLI deklaratif dengan replication YAML terversi, mode aman, dan post-hook rekonsiliasi.","order":61,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/pusher/engine-native-bridge","domain":"serving","group":"pusher","title":"Engine-Native Bridge / Export-Import","description":"Transfer langsung memanfaatkan jembatan bawaan engine (DuckDB ATTACH postgres, ClickHouse PostgreSQL engine, BigQuery Export ke COPY, atau SQL internal same-engine) dengan kontrol transaksi dan memori.","order":62,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/pusher/reverse-etl-tool","domain":"serving","group":"pusher","title":"Reverse ETL Tool (Census / Hightouch / Airbyte)","description":"Sinkronisasi terkelola dari mart DWH ke SaaS operasional (CRM, Marketing, Support, Webhook) menggunakan platform Reverse ETL dengan model kontrak, diff sync, dan trigger orkestrator.","order":63,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/sync/atomic-full-swap","domain":"serving","group":"sync","title":"Atomic Full Swap (Blue-Green)","description":"Strategi sinkronisasi zero-downtime dengan memuat seluruh snapshot baru ke tabel staging (*_next), membangun index, rekonsiliasi, lalu melakukan RENAME/VIEW swap atomik sambil menyimpan *_prev 1 siklus.","order":70,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/sync/incremental-upsert","domain":"serving","group":"sync","title":"Incremental Upsert / Merge","description":"Sinkronisasi inkremental melalui tabel staging sementara lalu MERGE / ON CONFLICT ber-batch kecil dengan propagasi delete (tombstone) dan penanganan late-arriving data.","order":71,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/sync/partition-replace","domain":"serving","group":"sync","title":"Partition Replace / Sliding-Window Swap","description":"Pembaruan tabel fakta besar dengan membangun ulang partisi staging untuk rentang tanggal tertentu (misalnya H-7 hingga hari ini) lalu menukar partisi secara atomik.","order":72,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"serving/sync/reverse-etl-push","domain":"serving","group":"sync","title":"Reverse ETL / Operational API Push","description":"Mendorong hasil mart DWH ke endpoint REST API, Webhook, atau sistem operasional eksternal dengan idempotency key, rate-limit control, diff detection, dan DLQ baris gagal.","order":73,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"warehouse/_core","domain":"warehouse","group":"_core","title":"Warehouse \u0026 Transform Core","description":"Standar inti DWH dan transformasi (penamaan snake_case, UTC, anti-float uang, grain eksplisit, idempotency incremental, SQL hygiene, dan lookup table)","order":0,"provides":[],"requires":[],"conflicts":[],"auto_include":[]},{"id":"warehouse/paradigm/elt","domain":"warehouse","group":"paradigm","title":"ELT (Extract-Load-Transform Push-Down)","description":"Transformasi utama dijalankan push-down di dalam DWH menggunakan SQL deklaratif setelah raw data mendarat utuh","order":10,"provides":[],"requires":["transform:sql-pushdown"],"conflicts":["warehouse/paradigm/etl","warehouse/paradigm/etlt-hybrid"],"auto_include":[]},{"id":"warehouse/paradigm/etl","domain":"warehouse","group":"paradigm","title":"ETL (External Compute Transform)","description":"Transformasi dijalankan di compute eksternal (Python DataFrame / PySpark) sebelum hasil matang dimuat ke DWH","order":11,"provides":[],"requires":["transform:external-compute"],"conflicts":["warehouse/paradigm/elt","warehouse/paradigm/etlt-hybrid"],"auto_include":[]},{"id":"warehouse/paradigm/etlt-hybrid","domain":"warehouse","group":"paradigm","title":"EtLT Hybrid (Pre-Processing Ringan + ELT Push-Down)","description":"Pre-processing teknis ringan sebelum landing (parsing/Parquet/masking PII) diikuti ELT bisnis push-down di dalam DWH","order":12,"provides":[],"requires":[],"conflicts":["warehouse/paradigm/elt","warehouse/paradigm/etl"],"auto_include":[]},{"id":"warehouse/layering/medallion","domain":"warehouse","group":"layering","title":"Medallion Architecture (Bronze -\u003e Silver -\u003e Gold)","description":"Pemisahan data tiga lapis (Bronze raw immutable, Silver bersih \u0026 conformed, Gold business marts/KPI)","order":20,"provides":[],"requires":[],"conflicts":["warehouse/layering/staging-int-mart","warehouse/layering/two-layer-lite"],"auto_include":[]},{"id":"warehouse/layering/staging-int-mart","domain":"warehouse","group":"layering","title":"Staging -\u003e Intermediate -\u003e Mart","description":"Pola 3 lapis analitik (Staging 1:1 per source, Intermediate untuk join \u0026 logika bisnis, Mart final siap konsumsi)","order":21,"provides":[],"requires":[],"conflicts":["warehouse/layering/medallion","warehouse/layering/two-layer-lite"],"auto_include":[]},{"id":"warehouse/layering/two-layer-lite","domain":"warehouse","group":"layering","title":"Two-Layer Lite (Raw -\u003e Mart)","description":"Arsitektur 2 lapis ringkas (Raw langsung ke Mart) khusus proyek kecil/MVP dengan kompleksitas rendah","order":22,"provides":[],"requires":[],"conflicts":["warehouse/layering/medallion","warehouse/layering/staging-int-mart"],"auto_include":[]},{"id":"warehouse/modeling/kimball-dimensional","domain":"warehouse","group":"modeling","title":"Kimball Dimensional Modeling (Star Schema)","description":"Pemodelan Star Schema dengan tabel fact_* dan dim_* berbasis conformed dimensions, surrogate key, dan grain eksplisit","order":30,"provides":[],"requires":[],"conflicts":["warehouse/modeling/obt-wide","warehouse/modeling/kimball-plus-obt","warehouse/modeling/data-vault"],"auto_include":[]},{"id":"warehouse/modeling/obt-wide","domain":"warehouse","group":"modeling","title":"One Big Table (OBT / Wide Denormalized)","description":"Tabel lebar denormalisasi siap baca untuk engine columnar/OLAP dan BI tanpa join runtime yang mahal","order":31,"provides":[],"requires":[],"conflicts":["warehouse/modeling/kimball-dimensional","warehouse/modeling/kimball-plus-obt","warehouse/modeling/data-vault"],"auto_include":[]},{"id":"warehouse/modeling/kimball-plus-obt","domain":"warehouse","group":"modeling","title":"Hybrid Kimball Core + OBT Marts","description":"Star Schema (fact/dim) di lapisan Core/Silver sebagai single source of truth, lalu OBT/agregasi di Mart/Gold untuk Serving dan BI","order":32,"provides":[],"requires":[],"conflicts":["warehouse/modeling/kimball-dimensional","warehouse/modeling/obt-wide","warehouse/modeling/data-vault"],"auto_include":[]},{"id":"warehouse/modeling/data-vault","domain":"warehouse","group":"modeling","title":"Data Vault 2.0 (Hub, Link, Satellite -\u003e Information Mart)","description":"Pemodelan Data Vault 2.0 untuk auditabilitas penuh, banyak sumber paralel, dan evolusi skema independen menuju Information Mart","order":33,"provides":[],"requires":[],"conflicts":["warehouse/modeling/kimball-dimensional","warehouse/modeling/obt-wide","warehouse/modeling/kimball-plus-obt"],"auto_include":[]},{"id":"warehouse/topology/single-warehouse","domain":"warehouse","group":"topology","title":"Single Warehouse (Monolithic by Layer)","description":"Satu proyek dan struktur schema DWH terorganisasi berdasarkan layer saja untuk tim kecil hingga menengah","order":40,"provides":[],"requires":[],"conflicts":["warehouse/topology/domain-modular"],"auto_include":[]},{"id":"warehouse/topology/domain-modular","domain":"warehouse","group":"topology","title":"Domain-Modular Warehouse","description":"Organisasi DWH modular per domain bisnis dengan conformed dimensions bersama, batas kontrak tegas, dan larangan circular dependency","order":41,"provides":[],"requires":[],"conflicts":["warehouse/topology/single-warehouse"],"auto_include":[]},{"id":"warehouse/engine/postgres-dwh","domain":"warehouse","group":"engine","title":"PostgreSQL (Self-Hosted DWH)","description":"PostgreSQL sebagai engine DWH dengan declarative partitioning, BRIN/B-Tree index, bulk COPY, serta maintenance VACUUM dan backup","order":50,"provides":["dwh:postgres","dwh:sql","dwh:vps"],"requires":[],"conflicts":["warehouse/engine/duckdb","warehouse/engine/clickhouse","warehouse/engine/bigquery","warehouse/engine/snowflake","warehouse/engine/open-lakehouse"],"auto_include":[]},{"id":"warehouse/engine/duckdb","domain":"warehouse","group":"engine","title":"DuckDB (Embedded / Self-Hosted / MotherDuck)","description":"Engine OLAP columnar embedded/serverless di atas Parquet/Object Storage dengan disiplin single-writer, memory limit, dan backup file/Parquet","order":51,"provides":["dwh:duckdb","dwh:sql","dwh:vps"],"requires":[],"conflicts":["warehouse/engine/postgres-dwh","warehouse/engine/clickhouse","warehouse/engine/bigquery","warehouse/engine/snowflake","warehouse/engine/open-lakehouse"],"auto_include":[]},{"id":"warehouse/engine/clickhouse","domain":"warehouse","group":"engine","title":"ClickHouse (Self-Hosted VPS / Cloud)","description":"Engine OLAP columnar ClickHouse dengan desain MergeTree/ORDER BY key, batch insert besar, anti-mutation, serta backup dan manajemen part/disk","order":52,"provides":["dwh:clickhouse","dwh:sql","dwh:vps"],"requires":[],"conflicts":["warehouse/engine/postgres-dwh","warehouse/engine/duckdb","warehouse/engine/bigquery","warehouse/engine/snowflake","warehouse/engine/open-lakehouse"],"auto_include":[]},{"id":"warehouse/engine/bigquery","domain":"warehouse","group":"engine","title":"Google BigQuery (Cloud Serverless)","description":"Cloud DWH serverless BigQuery dengan wajib partition filter, clustering, anti SELECT *, maximum_bytes_billed, serta snapshot dan lifecycle ops","order":53,"provides":["dwh:bigquery","dwh:sql","dwh:cloud"],"requires":[],"conflicts":["warehouse/engine/postgres-dwh","warehouse/engine/duckdb","warehouse/engine/clickhouse","warehouse/engine/snowflake","warehouse/engine/open-lakehouse"],"auto_include":[]},{"id":"warehouse/engine/snowflake","domain":"warehouse","group":"engine","title":"Snowflake (Cloud Data Platform)","description":"Cloud DWH Snowflake dengan isolasi virtual warehouse, auto-suspend, clustering terukur, Zero-Copy Cloning, Time Travel, dan FinOps ops","order":54,"provides":["dwh:snowflake","dwh:sql","dwh:cloud"],"requires":[],"conflicts":["warehouse/engine/postgres-dwh","warehouse/engine/duckdb","warehouse/engine/clickhouse","warehouse/engine/bigquery","warehouse/engine/open-lakehouse"],"auto_include":[]},{"id":"warehouse/engine/open-lakehouse","domain":"warehouse","group":"engine","title":"Open Lakehouse (Apache Iceberg / Delta Lake)","description":"Storage tabel terbuka di atas Object Storage (S3/GCS/MinIO) dengan ACID, schema evolution, compaction, snapshot expiration, dan catalog governance","order":55,"provides":["dwh:lakehouse","dwh:sql"],"requires":[],"conflicts":["warehouse/engine/postgres-dwh","warehouse/engine/duckdb","warehouse/engine/clickhouse","warehouse/engine/bigquery","warehouse/engine/snowflake"],"auto_include":["ingestion/landing/object-storage-landing"]},{"id":"warehouse/transform/dbt","domain":"warehouse","group":"transform","title":"dbt (Core / Cloud)","description":"Framework transformasi SQL modular dbt dengan ref/source lineage, incremental safety, schema YAML \u0026 tests, serta disiplin CI/CD Git","order":60,"provides":["transform:sql-pushdown"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"warehouse/transform/sqlmesh","domain":"warehouse","group":"transform","title":"SQLMesh","description":"Framework transformasi SQL berbasis Virtual Data Environments, state-aware incremental intervals, audits, dan CI/CD plan-apply","order":61,"provides":["transform:sql-pushdown"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"warehouse/transform/pure-sql","domain":"warehouse","group":"transform","title":"Pure SQL Scripts / Migration-Managed SQL","description":"Transformasi SQL murni berversi tanpa framework tambahan dengan template parameter aman, eksekusi atomik, dan runner terstruktur","order":62,"provides":["transform:sql-pushdown"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"warehouse/transform/python-dataframe","domain":"warehouse","group":"transform","title":"Python DataFrame (Polars / DuckDB-Python / Pandas)","description":"Transformasi data menggunakan Python DataFrame (Polars, DuckDB-Python, atau Pandas) dengan disiplin lazy/streaming, tipe eksak, anti-loop, dan unit test","order":63,"provides":["transform:external-compute"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"warehouse/transform/pyspark","domain":"warehouse","group":"transform","title":"PySpark / Spark SQL","description":"Transformasi terdistribusi dengan PySpark/Spark SQL yang mengutamakan built-in functions, anti-skew/anti-collect, explicit schema, dan idempotent partition write","order":64,"provides":["transform:external-compute","transform:sql-pushdown"],"requires":[],"conflicts":[],"auto_include":[]},{"id":"warehouse/tenancy/single-tenant","domain":"warehouse","group":"tenancy","title":"Single-Tenant Warehouse","description":"DWH internal satu organisasi/perusahaan tanpa kompleksitas isolasi tenant_id lintas-klien","order":70,"provides":["tenancy:single"],"requires":[],"conflicts":["warehouse/tenancy/multi-tenant","consumption/isolation/tenant-rls-isolated"],"auto_include":[]},{"id":"warehouse/tenancy/multi-tenant","domain":"warehouse","group":"tenancy","title":"Multi-Tenant Warehouse","description":"Isolasi data multi-klien/organisasi dalam satu DWH berbasis tenant_id wajib yang disinkronkan hingga Serving dan Consumption","order":71,"provides":["tenancy:multi"],"requires":[],"conflicts":["warehouse/tenancy/single-tenant"],"auto_include":[]},{"id":"warehouse/scd/scd-type-1","domain":"warehouse","group":"scd","title":"SCD Type 1 (Overwrite Current State)","description":"Dimensi hanya menyimpan atribut kondisi terbaru tanpa melacak riwayat perubahan nilai lama","order":80,"provides":[],"requires":[],"conflicts":["warehouse/scd/scd-type-2"],"auto_include":[]},{"id":"warehouse/scd/scd-type-2","domain":"warehouse","group":"scd","title":"SCD Type 2 (Full Change History)","description":"Dimensi menyimpan seluruh riwayat perubahan atribut dengan valid_from, valid_to, is_current, dan surrogate key per versi","order":81,"provides":[],"requires":[],"conflicts":["warehouse/scd/scd-type-1"],"auto_include":[]}]}</script>
+  <script>
+    (function () {
+      const DATA = JSON.parse(document.getElementById("catalog-data").textContent);
+      const moduleById = new Map(DATA.allModules.map((m) => [m.id, m]));
+      const specDomainSet = new Set(DATA.specDomains);
+
+      const state = {
+        preset: null,
+        domains: new Set(DATA.domains),
+        selected: new Set(),
+        outDir: "docs/guide",
+        specDir: "docs/spec",
+        search: "",
+      };
+
+      const el = {
+        themeToggle: document.getElementById("themeToggle"),
+        resetBtn: document.getElementById("resetBtn"),
+        domainNav: document.getElementById("domainNav"),
+        presetGrid: document.getElementById("presetGrid"),
+        outDirInput: document.getElementById("outDirInput"),
+        specDirInput: document.getElementById("specDirInput"),
+        searchInput: document.getElementById("searchInput"),
+        domainChecks: document.getElementById("domainChecks"),
+        sectionsContainer: document.getElementById("sectionsContainer"),
+        statusBox: document.getElementById("statusBox"),
+        guideFilesList: document.getElementById("guideFilesList"),
+        specFilesList: document.getElementById("specFilesList"),
+        cliPreview: document.getElementById("cliPreview"),
+        downloadMdBtn: document.getElementById("downloadMdBtn"),
+        downloadYamlBtn: document.getElementById("downloadYamlBtn"),
+        copyCliBtn: document.getElementById("copyCliBtn"),
+        actionFeedback: document.getElementById("actionFeedback"),
+      };
+
+      function normalizeDir(raw, fallback) {
+        const cleaned = (raw || "").replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
+        return cleaned.length > 0 ? cleaned : fallback;
+      }
+
+      function formatReq(ref) {
+        return DATA.capabilityLabels[ref] || ref;
+      }
+
+      function isDomainActive(mod) {
+        return mod.domain === "bridge" || state.domains.has(mod.domain);
+      }
+
+      function resolveCurrent() {
+        const activeDomains = DATA.domains.filter((d) => state.domains.has(d));
+        const resolvedMap = new Map();
+        const errors = [];
+
+        for (const id of state.selected) {
+          const mod = moduleById.get(id);
+          if (!mod) continue;
+          if (!isDomainActive(mod)) continue;
+          resolvedMap.set(id, mod);
+        }
+
+        for (const d of activeDomains) {
+          const core = moduleById.get(d + "/_core");
+          if (core) resolvedMap.set(core.id, core);
+        }
+
+        for (let pass = 0; pass < 5; pass++) {
+          let added = false;
+          for (const mod of Array.from(resolvedMap.values())) {
+            for (const incId of mod.auto_include) {
+              const incMod = moduleById.get(incId);
+              if (incMod && isDomainActive(incMod) && !resolvedMap.has(incId)) {
+                resolvedMap.set(incId, incMod);
+                added = true;
+              }
+            }
+          }
+          if (!added) break;
+        }
+
+        const hasBridge = Array.from(resolvedMap.values()).some((m) => m.domain === "bridge");
+        if (hasBridge) {
+          const bCore = moduleById.get("bridges/conventions/_core");
+          if (bCore) resolvedMap.set(bCore.id, bCore);
+        }
+
+        const resolved = Array.from(resolvedMap.values());
+        const tokens = new Set();
+        for (const m of resolved) {
+          tokens.add(m.id);
+          for (const cap of m.provides) tokens.add(cap);
+        }
+
+        for (const m of resolved) {
+          for (const req of m.requires) {
+            if (!tokens.has(req)) {
+              errors.push(m.title + " membutuhkan: " + formatReq(req));
+            }
+          }
+        }
+
+        const reported = new Set();
+        for (let i = 0; i < resolved.length; i++) {
+          const a = resolved[i];
+          const aTokens = new Set([a.id, ...a.provides]);
+          for (let j = i + 1; j < resolved.length; j++) {
+            const b = resolved[j];
+            const bTokens = new Set([b.id, ...b.provides]);
+            const conflictAB = a.conflicts.some((c) => bTokens.has(c));
+            const conflictBA = b.conflicts.some((c) => aTokens.has(c));
+            if (conflictAB || conflictBA) {
+              const key = [a.id, b.id].sort().join("|");
+              if (!reported.has(key)) {
+                reported.add(key);
+                errors.push("Konflik antara " + a.title + " dan " + b.title);
+              }
+            }
+          }
+        }
+
+        return { activeDomains, resolved, resolvedMap, tokens, errors };
+      }
+
+      function checkOptionConflict(mod, resolution) {
+        if (state.selected.has(mod.id)) return null;
+        for (const existing of resolution.resolved) {
+          if (existing.id === mod.id) continue;
+          if (existing.domain === mod.domain && existing.group === mod.group) continue;
+          const eTokens = new Set([existing.id, ...existing.provides]);
+          const mTokens = new Set([mod.id, ...mod.provides]);
+          if (mod.conflicts.some((c) => eTokens.has(c)) || existing.conflicts.some((c) => mTokens.has(c))) {
+            return "Konflik dengan " + existing.title;
+          }
+        }
+        return null;
+      }
+
+      function setFeedback(text) {
+        el.actionFeedback.textContent = text;
+      }
+
+      function buildMarkdownOutput(res) {
+        const outDir = normalizeDir(state.outDir, "docs/guide");
+        const specDir = normalizeDir(state.specDir, "docs/spec");
+        const lines = [
+          "<!-- data-playbook-form:md | catalog v" + DATA.version + " -->",
+          "",
+          "# Formulir Pemilihan Standar Proyek Data Engineering (`data-playbook`)",
+          "",
+          "## Pengaturan Proyek",
+          "",
+          "- out_dir: `" + outDir + "`",
+          "- spec_dir: `" + specDir + "`",
+          "- preset: `" + (state.preset || "") + "`",
+          "",
+          "## Domain Aktif",
+          "",
+        ];
+        for (const d of DATA.domains) {
+          const mark = state.domains.has(d) ? "x" : " ";
+          lines.push("- [" + mark + "] `" + d + "` **" + DATA.domainMeta[d].label + "**");
+        }
+        for (const sec of DATA.sections) {
+          lines.push("", "## " + sec.index + ". " + sec.label);
+          for (const grp of sec.groups) {
+            lines.push("", "### " + grp.title);
+            for (const m of grp.modules) {
+              const mark = state.selected.has(m.id) ? "x" : " ";
+              lines.push("- [" + mark + "] `" + m.id + "` **" + m.title + "**: " + m.description);
+            }
+          }
+        }
+        lines.push("");
+        return lines.join("\n");
+      }
+
+      function buildYamlOutput(res) {
+        const outDir = normalizeDir(state.outDir, "docs/guide");
+        const specDir = normalizeDir(state.specDir, "docs/spec");
+        const activeSelected = Array.from(state.selected).filter((id) => {
+          const m = moduleById.get(id);
+          return m && isDomainActive(m);
+        });
+        const lines = [
+          "# data-playbook-form:yaml | catalog v" + DATA.version,
+          "out_dir: " + outDir,
+          "spec_dir: " + specDir,
+          "preset: " + (state.preset || "null"),
+          "domains:",
+          ...res.activeDomains.map((d) => "  - " + d),
+          "modules:",
+          ...(activeSelected.length > 0 ? activeSelected.map((id) => "  - " + id) : ["  # (belum ada modul dipilih)"]),
+          "",
+        ];
+        return lines.join("\n");
+      }
+
+      function buildCliCommand(res) {
+        const outDir = normalizeDir(state.outDir, "docs/guide");
+        const specDir = normalizeDir(state.specDir, "docs/spec");
+        if (res.activeDomains.length === 0) {
+          return "# Pilih minimal satu domain terlebih dulu.";
+        }
+        if (state.preset) {
+          return DATA.cliPrefix + " init --preset " + state.preset + " --out " + outDir + " --spec-dir " + specDir + " --yes";
+        }
+        const mods = Array.from(state.selected).filter((id) => {
+          const m = moduleById.get(id);
+          return m && isDomainActive(m);
+        });
+        const parts = [
+          DATA.cliPrefix + " init",
+          "--domains " + res.activeDomains.join(","),
+        ];
+        if (mods.length > 0) parts.push("--modules " + mods.join(","));
+        if (outDir !== "docs/guide") parts.push("--out " + outDir);
+        if (specDir !== "docs/spec") parts.push("--spec-dir " + specDir);
+        parts.push("--yes");
+        return parts.join(" ");
+      }
+
+      function triggerDownload(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function renderNav() {
+        el.domainNav.innerHTML = "";
+        const presetLink = document.createElement("a");
+        presetLink.className = "nav-link";
+        presetLink.href = "#sec-presets";
+        presetLink.textContent = "Preset";
+        el.domainNav.appendChild(presetLink);
+
+        for (const sec of DATA.sections) {
+          if (sec.domain !== "bridge" && !state.domains.has(sec.domain)) continue;
+          const a = document.createElement("a");
+          a.className = "nav-link";
+          a.href = "#sec-" + sec.domain;
+          a.textContent = sec.label;
+          el.domainNav.appendChild(a);
+        }
+      }
+
+      function renderPresets() {
+        el.presetGrid.innerHTML = "";
+        for (const p of DATA.presets) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "preset-btn";
+          btn.setAttribute("aria-pressed", state.preset === p.id ? "true" : "false");
+          btn.innerHTML =
+            '<span class="preset-title"></span>' +
+            '<span class="preset-id"></span>' +
+            '<span class="preset-desc"></span>';
+          btn.querySelector(".preset-title").textContent = p.title;
+          btn.querySelector(".preset-id").textContent = p.id;
+          btn.querySelector(".preset-desc").textContent = p.description;
+          btn.addEventListener("click", () => {
+            state.preset = p.id;
+            state.domains = new Set(p.domains);
+            state.selected = new Set(p.modules);
+            setFeedback("Preset " + p.id + " diterapkan.");
+            renderAll();
+          });
+          el.presetGrid.appendChild(btn);
+        }
+      }
+
+      function renderDomainChecks() {
+        el.domainChecks.innerHTML = "";
+        for (const d of DATA.domains) {
+          const meta = DATA.domainMeta[d];
+          const label = document.createElement("label");
+          label.className = "domain-chip";
+          label.setAttribute("for", "dom-" + d);
+
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.id = "dom-" + d;
+          input.checked = state.domains.has(d);
+          input.addEventListener("change", () => {
+            state.preset = null;
+            if (input.checked) {
+              state.domains.add(d);
+            } else {
+              state.domains.delete(d);
+            }
+            renderAll();
+          });
+
+          const textWrap = document.createElement("span");
+          const title = document.createElement("strong");
+          title.textContent = meta.label;
+          const sub = document.createElement("span");
+          sub.className = "domain-chip-meta";
+          sub.textContent = meta.specFile ? meta.guideFile + " + " + meta.specFile : meta.guideFile + " (aturan saja)";
+          textWrap.appendChild(title);
+          textWrap.appendChild(sub);
+
+          label.appendChild(input);
+          label.appendChild(textWrap);
+          el.domainChecks.appendChild(label);
+        }
+      }
+
+      function renderSections(res) {
+        el.sectionsContainer.innerHTML = "";
+        const q = state.search.trim().toLowerCase();
+        let visibleSections = 0;
+
+        for (const sec of DATA.sections) {
+          if (sec.domain !== "bridge" && !state.domains.has(sec.domain)) continue;
+
+          const sectionEl = document.createElement("section");
+          sectionEl.className = "panel";
+          sectionEl.id = "sec-" + sec.domain;
+
+          const h2 = document.createElement("h2");
+          h2.textContent = sec.index + ". " + sec.label;
+          const sub = document.createElement("p");
+          sub.className = "panel-sub";
+          sub.textContent = sec.description;
+          sectionEl.appendChild(h2);
+          sectionEl.appendChild(sub);
+
+          let renderedGroups = 0;
+          for (const grp of sec.groups) {
+            const matchingMods = grp.modules.filter((m) => {
+              if (!q) return true;
+              const hay = (m.id + " " + m.title + " " + m.description + " " + grp.title).toLowerCase();
+              return hay.includes(q);
+            });
+            if (matchingMods.length === 0) continue;
+
+            renderedGroups += 1;
+            const grpEl = document.createElement("div");
+            grpEl.className = "group-block";
+
+            const gh = document.createElement("div");
+            gh.className = "group-header";
+            const h3 = document.createElement("h3");
+            h3.textContent = grp.title;
+            const tag = document.createElement("span");
+            tag.className = "mode-tag";
+            tag.textContent = grp.multiple ? "Multi-select" : "Pilih 1";
+            gh.appendChild(h3);
+            gh.appendChild(tag);
+
+            const gd = document.createElement("p");
+            gd.className = "group-desc";
+            gd.textContent = grp.description;
+
+            const list = document.createElement("div");
+            list.className = "option-list";
+
+            for (const m of matchingMods) {
+              const isSelected = state.selected.has(m.id);
+              const conflictReason = checkOptionConflict(m, res);
+
+              const item = document.createElement("label");
+              item.className = "option-item" + (isSelected ? " is-selected" : "") + (conflictReason ? " is-disabled" : "");
+              const inputId = "opt-" + m.id.replace(/[^a-z0-9]/gi, "_");
+              item.setAttribute("for", inputId);
+
+              const input = document.createElement("input");
+              input.type = grp.multiple ? "checkbox" : "radio";
+              input.name = "grp-" + grp.key;
+              input.id = inputId;
+              input.checked = isSelected;
+              input.disabled = Boolean(conflictReason);
+              input.addEventListener("change", () => {
+                state.preset = null;
+                if (grp.multiple) {
+                  if (input.checked) state.selected.add(m.id);
+                  else state.selected.delete(m.id);
+                } else {
+                  for (const sibling of grp.modules) state.selected.delete(sibling.id);
+                  if (input.checked) state.selected.add(m.id);
+                }
+                renderAll();
+              });
+
+              const body = document.createElement("div");
+              body.className = "option-body";
+
+              const top = document.createElement("div");
+              const titleSpan = document.createElement("span");
+              titleSpan.className = "option-title";
+              titleSpan.textContent = m.title;
+              const idSpan = document.createElement("span");
+              idSpan.className = "option-id";
+              idSpan.textContent = m.id;
+              top.appendChild(titleSpan);
+              top.appendChild(idSpan);
+
+              const desc = document.createElement("div");
+              desc.className = "option-desc";
+              desc.textContent = m.description;
+              body.appendChild(top);
+              body.appendChild(desc);
+
+              const notes = [];
+              if (conflictReason) notes.push(conflictReason);
+              if (m.requires.length > 0) notes.push("Syarat: " + m.requires.map(formatReq).join(", "));
+              if (m.auto_include.length > 0) notes.push("Otomatis tambah: " + m.auto_include.join(", "));
+              if (notes.length > 0) {
+                const noteDiv = document.createElement("div");
+                noteDiv.className = "option-note";
+                noteDiv.textContent = notes.join(" | ");
+                body.appendChild(noteDiv);
+              }
+
+              item.appendChild(input);
+              item.appendChild(body);
+              list.appendChild(item);
+            }
+
+            grpEl.appendChild(gh);
+            grpEl.appendChild(gd);
+            grpEl.appendChild(list);
+            sectionEl.appendChild(grpEl);
+          }
+
+          if (renderedGroups > 0) {
+            el.sectionsContainer.appendChild(sectionEl);
+            visibleSections += 1;
+          }
+        }
+
+        if (visibleSections === 0) {
+          const empty = document.createElement("section");
+          empty.className = "panel";
+          const h2 = document.createElement("h2");
+          h2.textContent = "Tidak ada modul yang cocok";
+          const p = document.createElement("p");
+          p.className = "panel-sub";
+          p.textContent = state.domains.size === 0
+            ? "Belum ada domain aktif. Centang minimal satu domain pada bagian 2 di atas."
+            : "Tidak ada modul yang sesuai dengan kata kunci pencarian. Hapus pencarian untuk melihat semua opsi.";
+          empty.appendChild(h2);
+          empty.appendChild(p);
+          el.sectionsContainer.appendChild(empty);
+        }
+      }
+
+      function renderSummary(res) {
+        const outDir = normalizeDir(state.outDir, "docs/guide");
+        const specDir = normalizeDir(state.specDir, "docs/spec");
+
+        if (res.activeDomains.length === 0) {
+          el.statusBox.className = "status-box is-empty";
+          el.statusBox.textContent = "Belum ada domain aktif. Pilih minimal 1 domain agar panduan dapat dikompilasi.";
+        } else if (res.errors.length > 0) {
+          el.statusBox.className = "status-box is-error";
+          el.statusBox.innerHTML = "<strong>Perlu penyesuaian (" + res.errors.length + "):</strong>";
+          const ul = document.createElement("ul");
+          ul.className = "status-list";
+          for (const err of res.errors) {
+            const li = document.createElement("li");
+            li.textContent = err;
+            ul.appendChild(li);
+          }
+          el.statusBox.appendChild(ul);
+        } else {
+          el.statusBox.className = "status-box is-valid";
+          el.statusBox.textContent =
+            "Konfigurasi valid: " +
+            res.activeDomains.length +
+            " domain aktif, " +
+            res.resolved.length +
+            " modul total (termasuk _core).";
+        }
+
+        el.guideFilesList.innerHTML = "";
+        for (const d of res.activeDomains) {
+          const li = document.createElement("li");
+          li.textContent = outDir + "/" + DATA.domainGuideFiles[d];
+          el.guideFilesList.appendChild(li);
+        }
+        if (res.activeDomains.length > 0) {
+          const mLi = document.createElement("li");
+          mLi.textContent = ".guides.json + AGENTS.md";
+          el.guideFilesList.appendChild(mLi);
+        }
+
+        el.specFilesList.innerHTML = "";
+        const activeSpecs = res.activeDomains.filter((d) => specDomainSet.has(d));
+        if (activeSpecs.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "(hanya domain aturan: tidak butuh file SPEC terpisah)";
+          el.specFilesList.appendChild(li);
+        } else {
+          const projLi = document.createElement("li");
+          projLi.textContent = specDir + "/PROJECT_SPEC.md";
+          el.specFilesList.appendChild(projLi);
+          for (const d of activeSpecs) {
+            const li = document.createElement("li");
+            li.textContent = specDir + "/" + DATA.domainSpecFiles[d];
+            el.specFilesList.appendChild(li);
+          }
+        }
+
+        el.cliPreview.textContent = buildCliCommand(res);
+        const disableExport = res.activeDomains.length === 0 || res.errors.length > 0;
+        el.downloadMdBtn.disabled = disableExport;
+        el.downloadYamlBtn.disabled = disableExport;
+        el.copyCliBtn.disabled = disableExport;
+      }
+
+      function renderAll() {
+        const res = resolveCurrent();
+        renderNav();
+        renderPresets();
+        renderDomainChecks();
+        renderSections(res);
+        renderSummary(res);
+      }
+
+      el.themeToggle.addEventListener("click", () => {
+        const root = document.documentElement;
+        const isDark = root.getAttribute("data-theme") === "dark";
+        const next = isDark ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        el.themeToggle.textContent = next === "dark" ? "Mode Terang" : "Mode Gelap";
+        el.themeToggle.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
+      });
+
+      el.resetBtn.addEventListener("click", () => {
+        state.preset = null;
+        state.domains = new Set(DATA.domains);
+        state.selected = new Set();
+        state.outDir = "docs/guide";
+        state.specDir = "docs/spec";
+        state.search = "";
+        el.outDirInput.value = state.outDir;
+        el.specDirInput.value = state.specDir;
+        el.searchInput.value = "";
+        setFeedback("Pilihan direset ke kosong.");
+        renderAll();
+      });
+
+      el.outDirInput.addEventListener("input", () => {
+        state.outDir = el.outDirInput.value;
+        renderSummary(resolveCurrent());
+      });
+
+      el.specDirInput.addEventListener("input", () => {
+        state.specDir = el.specDirInput.value;
+        renderSummary(resolveCurrent());
+      });
+
+      el.searchInput.addEventListener("input", () => {
+        state.search = el.searchInput.value;
+        renderSections(resolveCurrent());
+      });
+
+      el.downloadMdBtn.addEventListener("click", () => {
+        const res = resolveCurrent();
+        triggerDownload("PLAYBOOK_FORM.md", buildMarkdownOutput(res), "text/markdown;charset=utf-8");
+        setFeedback("PLAYBOOK_FORM.md berhasil diunduh.");
+      });
+
+      el.downloadYamlBtn.addEventListener("click", () => {
+        const res = resolveCurrent();
+        triggerDownload("playbook.form.yaml", buildYamlOutput(res), "text/yaml;charset=utf-8");
+        setFeedback("playbook.form.yaml berhasil diunduh.");
+      });
+
+      el.copyCliBtn.addEventListener("click", async () => {
+        const text = buildCliCommand(resolveCurrent());
+        try {
+          await navigator.clipboard.writeText(text);
+          setFeedback("Perintah CLI disalin ke clipboard.");
+        } catch {
+          setFeedback("Gagal menyalin otomatis. Salin manual dari kotak perintah di atas.");
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

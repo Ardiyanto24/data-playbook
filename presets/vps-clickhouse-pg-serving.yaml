@@ -1,0 +1,66 @@
+id: vps-clickhouse-pg-serving
+title: VPS ClickHouse + Postgres Serving + OpenAPI (Flagship)
+description: Stack self-hosted VPS multi-cadence dengan dlt/Python isolated extractors, ClickHouse DWH + dbt Medallion/Kimball+OBT, PostgreSQL Serving (multi-cadence push, rolling hot window), Data API OpenAPI + BI internal, dan Dagster asset-based
+domains:
+  - ingestion
+  - warehouse
+  - serving
+  - consumption
+  - orchestration
+  - git
+  - ops
+modules:
+  - ingestion/engine/dlt
+  - ingestion/engine/python-custom
+  - ingestion/topology/isolated-extractors
+  - ingestion/cadence/multi-cadence
+  - ingestion/sources/oltp-db
+  - ingestion/sources/rest-graphql-api
+  - ingestion/pattern/full-refresh
+  - ingestion/pattern/incremental-batch
+  - ingestion/pattern/sliding-window-resync
+  - ingestion/landing/object-storage-landing
+  - ingestion/schema-drift/raw-json-envelope
+  - ingestion/bad-records/quarantine-dlq
+  - warehouse/paradigm/elt
+  - warehouse/layering/medallion
+  - warehouse/modeling/kimball-plus-obt
+  - warehouse/topology/domain-modular
+  - warehouse/engine/clickhouse
+  - warehouse/transform/dbt
+  - warehouse/tenancy/single-tenant
+  - warehouse/scd/scd-type-2
+  - serving/topology/dedicated-serving-db
+  - serving/cadence/multi-cadence-push
+  - serving/ddl/migration-managed
+  - serving/retention/rolling-hot-window
+  - serving/store/postgres-serving
+  - serving/pusher/python-custom-loader
+  - serving/pusher/sling-bulk-cli
+  - serving/sync/atomic-full-swap
+  - serving/sync/partition-replace
+  - consumption/access/data-api-openapi
+  - consumption/access/direct-db-view
+  - consumption/isolation/per-consumer-role
+  - consumption/targets/bi-self-hosted
+  - consumption/targets/web-mobile-app
+  - orchestration/execution/thin-orchestrator-containers
+  - orchestration/model/asset-based
+  - orchestration/engine/dagster
+  - orchestration/trigger/scheduled-cron
+  - orchestration/trigger/asset-freshness-driven
+  - orchestration/parallelism/dynamic-fanout-partitioned
+  - orchestration/sla/sla-freshness-tiered
+  - orchestration/runtime/single-node-vps
+  - bridges/quality/dq-standard
+  - bridges/pii/pii-mask-at-transform
+  - bridges/contract/contract-enforced
+  - bridges/lineage/lineage-light
+  - git/branching/main-staging
+  - git/team/multi-role
+  - git/versioning/scoped
+  - git/data-ci/ci-static-unit
+  - ops/hosting/vps-docker-compose
+  - ops/secrets/env-vps
+  - ops/observability/metrics-and-tracing
+  - ops/cost/cost-vps-resource

@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Validate catalog integrity
+        run: pnpm validate
+
+      - name: Build CLI bundle
+        run: pnpm build
+
+      - name: Regenerate checklist, forms, and interactive web form
+        run: pnpm generate-forms
+
+      - name: Verify committed cli/dist and generated forms are up to date
+        run: git diff --exit-code cli/dist SPEC_CHECKLIST.md PLAYBOOK_FORM.md playbook.form.yaml docs/index.html

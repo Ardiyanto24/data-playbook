@@ -1,0 +1,26 @@
+# CONSUMPTION_SPEC — {{PROJECT_NAME}}
+
+> **Pasangan Aturan AI:** `{{OUT_DIR}}/CONSUMPTION_GUIDE.md` | **Induk:** `./PROJECT_SPEC.md`
+> **Batas Dokumen:** Tulis **daftar konsumen nyata (BI Tools, Aplikasi, Analyst), daftar dashboard & metrik, daftar endpoint Data API (OpenAPI) atau view kontrak, batas role/RLS, dan SLA proyek ini**. **Jangan** menyalin ulang aturan keamanan jaringan/pagination/expand-contract generik dari `CONSUMPTION_GUIDE.md`.
+
+---
+
+## 1. Ringkasan Keputusan Akses & Isolasi Konsumen
+- **Jalur Akses Utama (Direct DB View vs Data API OpenAPI):** *(isi + alasan)* `[Terbuka]`
+- **Model Isolasi Akses & Add-ons:** *(isi + alasan)* `[Terbuka]`
+
+## 2. Inventaris Konsumen, Role & Batas Akses
+| Konsumen | Jalur Akses | Role / Auth | Schema / View / Endpoint yang Diizinkan | Batas Timeout / Quota |
+|---|---|---|---|---|
+| *(BI Internal)* | *(Direct DB View)* | *(bi_reader)* | *(serving_v1.*)* | *(30s, max 10 conn)* |
+| *(Web App)* | *(Data API OpenAPI)* | *(JWT / API Key)* | *(/api/v1/analytics/*)* | *(rate-limit 60 req/m)* |
+
+## 3. Daftar Dashboard BI & Metrik Utama *(jika ada BI)*
+| Nama Dashboard | Audiens Bisnis | Metrik & Filter Utama | Jadwal Refresh / Mode Query |
+|---|---|---|---|
+| *(isi)* | *(isi)* | *(isi)* | *(DirectQuery / Extract)* |
+
+## 4. Daftar Endpoint Data API / View Kontrak *(jika ada App / OpenAPI)*
+| Endpoint / View Kontrak | Konsumen | Filter & Pagination | SLA Latency | Catatan Versi |
+|---|---|---|---|---|
+| *(GET /v1/sales/daily)* | *(Web App)* | *(date_from, date_to, cursor)* | *(< 300ms p95)* | *(v1)* |

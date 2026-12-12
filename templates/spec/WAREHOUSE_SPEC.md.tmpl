@@ -1,0 +1,28 @@
+# WAREHOUSE_SPEC — {{PROJECT_NAME}}
+
+> **Pasangan Aturan AI:** `{{OUT_DIR}}/WAREHOUSE_GUIDE.md` | **Induk:** `./PROJECT_SPEC.md`
+> **Batas Dokumen:** Tulis **daftar model/tabel konkret, grain, definisi kolom bisnis, rumus transformasi, dimensi SCD, dan edge case bisnis proyek ini**. **Jangan** menyalin ulang standar SQL hygiene, anti-float, atau aturan `dbt` generik yang sudah ada di `WAREHOUSE_GUIDE.md`.
+
+---
+
+## 1. Ringkasan Keputusan Arsitektur DWH
+- **Paradigma, Layering, Modeling & Topologi:** *(isi + alasan)* `[Terbuka]`
+- **Storage Engine & Tool Transformasi:** *(isi + alasan)* `[Terbuka]`
+- **Tenancy & Pola SCD:** *(isi + alasan)* `[Terbuka]`
+
+## 2. Inventaris Model & Tabel per Layer
+| Layer | Nama Model / Tabel | Grain (1 baris = ...) | Primary / Surrogate Key | Partisi / Cluster | Sumber Upstream |
+|---|---|---|---|---|---|
+| *(Silver/Staging)* | *(isi)* | *(isi)* | *(isi)* | *(isi)* | *(isi)* |
+| *(Gold/Mart)* | *(isi)* | *(isi)* | *(isi)* | *(isi)* | *(isi)* |
+
+## 3. Definisi Aturan Bisnis, Rumus KPI & Dimensi SCD
+- **Rumus Bisnis Utama:** *(status transaksi yang dihitung, perlakuan refund/cancel/void, diskon, pajak, mata uang, konversi zona waktu bisnis)*
+- **Dimensi SCD Type 2 (jika aktif):** *(daftar dimensi & kolom atribut yang dilacak riwayatnya)*
+
+## 4. Aturan Tenancy & Pemetaan Seed/Referensi
+- **Tenant Key & Isolasi (jika multi-tenant):** *(isi)*
+- **Tabel Seed / Referensi Bisnis:** *(daftar kode status, pemetaan channel/kategori, kalender fiskal)*
+
+## 5. Edge Case Data & Asumsi Bisnis
+- *(mis. late-arriving orders, multi-currency, duplicate source rows, perubahan status mundur)*

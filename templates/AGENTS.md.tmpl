@@ -1,0 +1,38 @@
+# AGENTS.md ({{PROJECT_NAME}})
+
+Panduan pintu masuk bagi AI coding agent untuk repositori Data Engineering ini. File ini dibuat sekali oleh `data-playbook` (versi katalog `{{CATALOG_VERSION}}`) dan **tidak pernah ditimpa** saat perintah `update` atau `reconfigure` dijalankan.
+
+## 1. Batas Tegas: Dokumen SPEC vs Dokumen GUIDE
+
+- **Dokumen SPEC (`{{SPEC_DIR}}/`)** adalah sumber kebenaran tentang **APA yang dibangun di proyek ini & KENAPA** (konteks bisnis, rumus KPI, daftar sumber & jadwal per endpoint, skema/grain tabel, daftar endpoint Data API / dashboard BI, SLA, dan alasan keputusan arsitektur).
+- **Dokumen GUIDE (`{{OUT_DIR}}/`)** adalah sumber kebenaran tentang **BAGAIMANA aturan teknis yang wajib dipatuhi AI saat development** (pola kode, larangan *Do / Don't*, idempotency, zero-downtime swap, kualitas data, Git/CI, Docker/secret hygiene, dan checklist validasi).
+
+Dokumen induk lintas-domain proyek:
+- **Project Spec Utama:** [PROJECT_SPEC.md](./{{SPEC_DIR}}/PROJECT_SPEC.md)
+
+## 2. Peta Pasangan SPEC <-> GUIDE per Domain Aktif
+
+Saat mengerjakan perubahan pada sebuah domain, baca **pasangan SPEC + GUIDE**-nya terlebih dulu dan jalankan seluruh checklist validasi di bagian akhir dokumen GUIDE terkait:
+
+| Domain | Spesifikasi Proyek (`{{SPEC_DIR}}`) | Aturan Teknis AI (`{{OUT_DIR}}`) |
+|---|---|---|
+{{PAIRED_TABLE_ROWS}}
+
+## 3. Aturan Hierarki & Override
+
+Jika terjadi perbedaan aturan antar dokumen, gunakan urutan prioritas dari tertinggi ke terendah berikut:
+
+1. **Override Khusus Proyek** pada bagian 4 dokumen ini.
+2. **Dokumen SPEC (`{{SPEC_DIR}}/*_SPEC.md` & `PROJECT_SPEC.md`)** untuk ruang lingkup, logika bisnis, skema, jadwal, dan SLA proyek.
+3. **Panduan Teknis (`{{OUT_DIR}}/*_GUIDE.md`)** untuk standar arsitektur, kualitas data, keamanan, pengujian, dan operasional.
+
+Catatan pemeliharaan panduan:
+- Konfigurasi modul aktif tercatat di `.guides.json`.
+- Jalankan `pnpm dlx github:Ardiyanto24/data-playbook update` untuk memperbarui file di `{{OUT_DIR}}` tanpa menyentuh `AGENTS.md` maupun `{{SPEC_DIR}}`.
+- Jalankan `pnpm dlx github:Ardiyanto24/data-playbook reconfigure` untuk mengubah pilihan modul atau domain aktif.
+
+## 4. Override Khusus Proyek
+
+*(Catat pengecualian teknis khusus proyek ini secara singkat beserta alasannya. Kosongkan jika seluruh standar di `{{OUT_DIR}}` berlaku penuh.)*
+
+- *(belum ada override)*

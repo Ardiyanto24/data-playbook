@@ -1,0 +1,62 @@
+id: pg-all-in-one-mvp
+title: All-Postgres MVP (1 Engine di VPS)
+description: Stack pragmatis 1 engine PostgreSQL untuk DWH dan schema serving pada 1 VPS dengan Python/SQL COPY single-app, dbt 2-layer Kimball, Direct DB View, dan Lightweight Scheduler
+domains:
+  - ingestion
+  - warehouse
+  - serving
+  - consumption
+  - orchestration
+  - git
+  - ops
+modules:
+  - ingestion/engine/python-custom
+  - ingestion/engine/sql-native-load
+  - ingestion/topology/single-app
+  - ingestion/cadence/uniform-cadence
+  - ingestion/sources/oltp-db
+  - ingestion/sources/file-object-storage
+  - ingestion/sources/spreadsheet-saas
+  - ingestion/pattern/full-refresh
+  - ingestion/pattern/incremental-batch
+  - ingestion/landing/direct-dwh-raw
+  - ingestion/schema-drift/strict-fail-fast
+  - ingestion/bad-records/fail-all
+  - warehouse/paradigm/elt
+  - warehouse/layering/two-layer-lite
+  - warehouse/modeling/kimball-dimensional
+  - warehouse/topology/single-warehouse
+  - warehouse/engine/postgres-dwh
+  - warehouse/transform/dbt
+  - warehouse/tenancy/single-tenant
+  - warehouse/scd/scd-type-1
+  - serving/topology/same-engine-serving-schema
+  - serving/cadence/uniform-push
+  - serving/ddl/migration-managed
+  - serving/retention/full-history
+  - serving/store/postgres-serving
+  - serving/pusher/engine-native-bridge
+  - serving/sync/atomic-full-swap
+  - consumption/access/direct-db-view
+  - consumption/isolation/per-consumer-role
+  - consumption/targets/bi-self-hosted
+  - consumption/targets/web-mobile-app
+  - orchestration/execution/in-process-worker
+  - orchestration/model/task-based-dag
+  - orchestration/engine/lightweight-scheduler
+  - orchestration/trigger/scheduled-cron
+  - orchestration/parallelism/sequential-simple
+  - orchestration/sla/basic-failure-alert
+  - orchestration/runtime/single-node-vps
+  - bridges/quality/dq-standard
+  - bridges/pii/pii-none
+  - bridges/contract/contract-pragmatic
+  - bridges/lineage/lineage-light
+  - git/branching/trunk-main
+  - git/team/solo
+  - git/versioning/unified
+  - git/data-ci/ci-static-unit
+  - ops/hosting/vps-docker-compose
+  - ops/secrets/env-vps
+  - ops/observability/logs-and-webhook
+  - ops/cost/cost-vps-resource

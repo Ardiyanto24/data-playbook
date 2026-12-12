@@ -1,0 +1,25 @@
+# SERVING_SPEC — {{PROJECT_NAME}}
+
+> **Pasangan Aturan AI:** `{{OUT_DIR}}/SERVING_GUIDE.md` | **Induk:** `./PROJECT_SPEC.md`
+> **Batas Dokumen:** Tulis **daftar tabel/view serving konkret, strategi sync & jadwal push per tabel, consistency group, pola query konsumen untuk indexing, retensi hot-window, dan metrik rekonsiliasi proyek ini**. **Jangan** menyalin ulang aturan zero-downtime/anti-lock generik dari `SERVING_GUIDE.md`.
+
+---
+
+## 1. Ringkasan Keputusan Arsitektur Serving
+- **Topologi, Push Cadence, DDL Management & Retensi:** *(isi + alasan)* `[Terbuka]`
+- **Serving Store, Tool Push & Strategi Sync:** *(isi + alasan)* `[Terbuka]`
+
+## 2. Inventaris Tabel Serving, Jadwal Push & Consistency Group
+| Consistency Group | Tabel / View Serving | Sumber Mart DWH | Strategi Sync | Jadwal / Trigger Push | Retensi (Hot Window / Full) |
+|---|---|---|---|---|---|
+| *(grup_a)* | *(serving.orders_summary)* | *(mart.fct_orders)* | *(Partition Replace)* | *(tiap 30m setelah mart)* | *(12 bulan)* |
+
+## 3. Pola Query Utama & Kebutuhan Index
+| Tabel Serving | Konsumen (App / BI) | Filter & Sort Utama | Index yang Dibutuhkan | Target Latency |
+|---|---|---|---|---|
+| *(isi)* | *(isi)* | *(mis. tenant_id, order_date DESC)* | *(composite index)* | *(mis. < 200ms)* |
+
+## 4. Metrik Rekonsiliasi DWH <-> Serving
+| Tabel Serving | Cek Jumlah Baris | Metrik Agregat Kunci | Toleransi Selisih |
+|---|---|---|---|
+| *(isi)* | *(ya)* | *(SUM(net_amount))* | *(0)* |

@@ -1,0 +1,53 @@
+{
+  "name": "data-playbook",
+  "version": "1.0.0",
+  "description": "Modular Data Engineering playbook & CLI composer for AI coding agents with paired SPEC/GUIDE separation. | Katalog panduan teknis modular Data Engineering & CLI composer untuk AI coding agent dengan pemisahan tegas SPEC vs GUIDE.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ardiyanto24/data-playbook.git"
+  },
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "data-playbook": "./cli/dist/index.js"
+  },
+  "files": [
+    "cli/dist",
+    "modules",
+    "presets",
+    "templates",
+    "docs",
+    "SPEC_CHECKLIST.md",
+    "PLAYBOOK_FORM.md",
+    "playbook.form.yaml",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx cli/src/index.ts",
+    "generate-forms": "tsx cli/src/scripts/generate-forms.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "validate": "tsx cli/src/index.ts validate"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.11.0",
+    "commander": "^14.0.0",
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^4.1.0",
+    "picocolors": "^1.1.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.0.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

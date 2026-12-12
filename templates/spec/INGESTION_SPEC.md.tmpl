@@ -1,0 +1,27 @@
+# INGESTION_SPEC — {{PROJECT_NAME}}
+
+> **Pasangan Aturan AI:** `{{OUT_DIR}}/INGESTION_GUIDE.md` | **Induk:** `./PROJECT_SPEC.md`
+> **Batas Dokumen:** Tulis **inventaris sumber, endpoint, jadwal per grup, volume, auth/rate-limit nyata, dan edge case sumber proyek ini**. **Jangan** menyalin ulang aturan teknis ingestion (idempotency, anti-OOM, retry, metadata columns) yang sudah ada di `INGESTION_GUIDE.md`.
+
+---
+
+## 1. Ringkasan Keputusan Arsitektur Ingestion
+- **Engine Terpilih & Pembagian Peran:** *(isi bila multi-engine)* `[Terbuka]`
+- **Topologi & Cadence Model:** *(isi + alasan)* `[Terbuka]`
+- **Landing Zone, Schema Drift & Bad Records:** *(isi + alasan)* `[Terbuka]`
+
+## 2. Inventaris Sumber Data & Kelompok Endpoint (Per-Resource Cadence)
+| Sumber | Kelompok Endpoint / Tabel | Jenis Sumber | Pola Tarik | Jadwal (Cadence) | Watermark / Window | Estimasi Volume |
+|---|---|---|---|---|---|---|
+| *(contoh: source_a)* | *(orders)* | *(REST API)* | *(Incremental)* | *(tiap 15m)* | *(updated_at, H-1)* | *(~50k/hari)* |
+
+## 3. Karakteristik, Auth, Rate-Limit & Quirks per Sumber
+- **Sumber 1:** *(metode auth, masa berlaku token, batas rate-limit, pagination, parent-child detail endpoint, quirk/anomali data yang pernah ditemui)*
+
+## 4. Target Pendaratan (Landing) & Pemetaan Schema
+| Sumber / Resource | Lokasi Raw / Bucket / Schema | Format & Partisi | Kebijakan Data Rusak |
+|---|---|---|---|
+| *(isi)* | *(isi)* | *(isi)* | *(isi)* |
+
+## 5. Edge Case & Batasan Operasional Sumber
+- *(mis. jam maintenance DB sumber, ketersediaan read-replica, keterlambatan data settlement H+N)*

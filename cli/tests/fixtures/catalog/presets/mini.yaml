@@ -1,0 +1,17 @@
+id: mini-de
+title: Mini DE Stack
+description: Preset mini untuk uji core engine data-playbook
+domains:
+  - ingestion
+  - warehouse
+  - serving
+  - git
+  - ops
+modules:
+  - ingestion/engine/dlt-mini
+  - ingestion/topology/modular-mini
+  - ingestion/cadence/multi-mini
+  - warehouse/paradigm/elt-mini
+  - warehouse/transform/dbt-mini
+  - warehouse/engine/lakehouse-mini
+  - bridges/quality/dq-mini

@@ -1,0 +1,38 @@
+# PROJECT_SPEC — {{PROJECT_NAME}}
+
+> **Batas Dokumen (Anti-Duplikasi):** Dokumen ini hanya berisi **spesifikasi proyek & konteks bisnis** (*APA yang dibangun & KENAPA*). **Jangan** menulis ulang aturan coding, standar keamanan, Git, atau Docker hygiene di sini — seluruh aturan eksekusi AI berada di `{{OUT_DIR}}/*_GUIDE.md`.
+>
+> Status tiap keputusan: `[Putusan]` | `[Usulan]` | `[Terbuka]`
+
+---
+
+## 1. Tujuan Bisnis & Ruang Lingkup
+- **Masalah Utama & Tujuan:** *(isi)*
+- **Pengguna / Stakeholder Utama:** *(isi)*
+- **Ruang Lingkup MVP (Fase 1):** *(isi)*
+- **Eksplisit Di Luar Ruang Lingkup / Fase Lanjut:** *(isi)*
+
+## 2. Daftar KPI & Metrik Bisnis Utama
+| Nama Metrik | Definisi & Rumus Bisnis Eksplisit | Sumber Utama | Target SLA Jam Tayang |
+|---|---|---|---|
+| *(contoh: Net Revenue)* | *(rumus pasti)* | *(sumber)* | *(mis. 07:00 WIB)* |
+
+## 3. Arsitektur End-to-End & Ringkasan Keputusan Stack
+*(Sertakan diagram alur Source -> DWH -> Serving -> App/BI dan alasan singkat tiap keputusan stack; jangan salin aturan teknis GUIDE.)*
+
+| Domain | Keputusan Arsitektur / Stack Terpilih | Alasan Bisnis / Teknis | Status |
+|---|---|---|---|
+| Ingestion | *(isi)* | *(isi)* | `[Terbuka]` |
+| Warehouse | *(isi)* | *(isi)* | `[Terbuka]` |
+| Serving | *(isi)* | *(isi)* | `[Terbuka]` |
+| Consumption | *(isi)* | *(isi)* | `[Terbuka]` |
+| Orchestration | *(isi)* | *(isi)* | `[Terbuka]` |
+| Bridges (DQ / PII / Contract / Lineage) | *(isi)* | *(isi)* | `[Terbuka]` |
+| Git & Ops *(aturan di `GIT_GUIDE.md` & `OPS_GUIDE.md`)* | *(isi pilihan singkat)* | *(isi)* | `[Terbuka]` |
+
+## 4. Klasifikasi Data Sensitif (PII) & Garis Merah Bisnis
+- **Daftar Field PII Nyata di Proyek Ini:** *(nama tabel/sumber + kolom PII + perlakuan: drop / hash / mask)*
+- **Garis Merah Bisnis (Red Lines):** *(mis. toleransi 0 selisih transaksi keuangan, isolasi tenant ketat)*
+
+## 5. Daftar Dokumen SPEC Berpasangan
+{{SPEC_INDEX_LINKS}}
